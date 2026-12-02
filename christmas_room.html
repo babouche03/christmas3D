@@ -203,6 +203,39 @@
             font-size: 12px; letter-spacing: 1px; backdrop-filter: blur(8px); transition: all 0.2s;
         }
         #save-toolbar button:hover { background: #d4af37; color: #1a1200; }
+        #climate-btn {
+            position: absolute; top: 24px; right: 248px; z-index: 40;
+            width: 46px; height: 46px; border-radius: 50%;
+            background: rgba(15, 22, 38, 0.75); border: 1px solid rgba(212,175,55,0.5);
+            color: #fceea7; font-size: 20px; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            backdrop-filter: blur(8px); transition: all 0.3s;
+        }
+        #climate-btn:hover { box-shadow: 0 0 18px rgba(212,175,55,0.5); transform: scale(1.05); }
+        #climate-btn.active { background: rgba(212,175,55,0.85); color: #1a1200; }
+        #climate-panel {
+            position: absolute; top: 82px; right: 296px; z-index: 40;
+            width: 240px;
+            background: rgba(10, 16, 30, 0.9);
+            border: 1px solid rgba(212,175,55,0.35); border-radius: 14px;
+            padding: 16px; color: #fceea7; backdrop-filter: blur(14px);
+            box-shadow: 0 12px 44px rgba(0,0,0,0.6);
+            transform: translateX(300px); opacity: 0; pointer-events: none;
+            transition: transform 0.3s ease, opacity 0.3s ease;
+        }
+        #climate-panel.open { transform: translateX(0); opacity: 1; pointer-events: auto; }
+        #climate-panel h3 {
+            font-size: 14px; letter-spacing: 2px; font-weight: 600; margin-bottom: 12px;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        #climate-panel h3 span { cursor: pointer; opacity: 0.7; font-size: 18px; }
+        .climate-weather { display: flex; gap: 8px; }
+        .climate-w {
+            flex: 1; background: rgba(255,255,255,0.07); border: 1px solid rgba(212,175,55,0.3);
+            color: #fceea7; padding: 7px 0; border-radius: 8px; cursor: pointer; font-size: 12px; transition: all 0.2s;
+        }
+        .climate-w:hover { background: rgba(212,175,55,0.25); }
+        .climate-w.active { background: #d4af37; color: #1a1200; }
         #dev-btn {
             position: absolute; top: 24px; right: 192px; z-index: 40;
             width: 46px; height: 46px; border-radius: 50%;
@@ -356,6 +389,33 @@
     <button id="dev-btn" title="开发者模式 (B)">🏗️</button>
     <button id="fps-btn" title="第一人称模式 (F)">🎮</button>
     <button id="light-toggle" title="灯光控制 (L)">💡</button>
+    <button id="climate-btn" title="时间 / 天气">🌦️</button>
+
+    <div id="climate-panel">
+        <h3>时间 · 天气 <span id="climate-close">×</span></h3>
+        <div class="lp-block">
+            <div class="lp-label"><span>时间</span><span class="val" id="climate-time-val">19:00</span></div>
+            <input type="range" id="climate-time" min="0" max="24" step="0.25" value="19">
+        </div>
+        <div class="lp-block">
+            <div class="lp-label"><span>天气</span></div>
+            <div class="climate-weather">
+                <button class="climate-w" data-weather="clear">☀️ 晴</button>
+                <button class="climate-w" data-weather="snow">❄️ 雪</button>
+                <button class="climate-w" data-weather="rain">🌧️ 雨</button>
+            </div>
+        </div>
+        <div class="lp-block">
+            <div class="lp-label"><span>降水强度</span><span class="val" id="climate-int-val">60%</span></div>
+            <input type="range" id="climate-int" min="0" max="1" step="0.05" value="0.6">
+        </div>
+        <div class="lp-presets">
+            <button class="lp-preset" data-time="7">清晨</button>
+            <button class="lp-preset" data-time="12">正午</button>
+            <button class="lp-preset" data-time="18">黄昏</button>
+            <button class="lp-preset" data-time="22">夜晚</button>
+        </div>
+    </div>
 
     <div id="save-toolbar">
         <button id="save-pos-btn" title="保存所有物品位置">💾 保存位置</button>
@@ -369,6 +429,7 @@
         <div class="dev-header">
             <span>🏗️ 开发者模式</span>
             <div class="dev-actions">
+                <button id="dev-wall-btn" title="建墙 / 拆墙">🧱 建墙</button>
                 <button id="dev-export" title="导出场景参数(JSON)">导出</button>
                 <button id="dev-import" title="导入场景参数(JSON)">导入</button>
                 <button id="dev-close">×</button>
@@ -386,7 +447,9 @@
                 <span class="dev-lbl">Y</span><input type="number" id="dev-inp-y" step="0.1">
                 <span class="dev-lbl">Z</span><input type="number" id="dev-inp-z" step="0.1">
                 <span class="dev-lbl">旋转°</span><input type="number" id="dev-inp-ry" step="5">
-                <span class="dev-lbl">缩放</span><input type="number" id="dev-inp-scale" step="0.05" min="0.1">
+                <span class="dev-lbl" id="dev-lbl-scale">缩放</span><input type="number" id="dev-inp-scale" step="0.05" min="0.1">
+                <span class="dev-lbl" id="dev-lbl-len" style="display:none">长度</span><input type="number" id="dev-inp-len" step="0.25" min="0.5" style="display:none">
+                <span class="dev-lbl" id="dev-lbl-h" style="display:none">高度</span><input type="number" id="dev-inp-h" step="0.25" min="1" max="16" style="display:none">
             </div>
             <div class="dev-sel-btns">
                 <button id="dev-delete">🗑 删除</button>
@@ -435,6 +498,8 @@
         import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
         import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
+        const backgroundAudio = new Audio('./audio/christmasbg.mp3'); 
+
         // ---------- Global ----------
         let scene, camera, renderer, controls, clock = new THREE.Clock();
         let raycaster = new THREE.Raycaster();
@@ -462,7 +527,13 @@
 
         // ---------- Second floor / stairs ----------
         const FLOOR2_Y = 16;
-        const STAIRS = { minX: 17, maxX: 21, zTop: 2, zBottom: 10, steps: 12, rise: FLOOR2_Y / 12 };
+        const FLOOR3_Y = 30;
+        const WORLD_BOUND = 75;        // 室内外可编辑/行走范围
+        // 楼梯配置（多段）：fromY -> toY，zTop 为高端、zBottom 为低端
+        const STAIRS = [
+            { minX: 17, maxX: 21, zTop: 2, zBottom: 10, steps: 12, fromY: 0, toY: FLOOR2_Y },          // 一楼→二楼
+            { minX: -21, maxX: -17, zTop: 2, zBottom: 10, steps: 12, fromY: FLOOR2_Y, toY: FLOOR3_Y },  // 二楼→三楼
+        ];
         let staticColliders = [];      // 墙体/栏杆等静态碰撞盒
 
         // ---------- Move mode state ----------
@@ -724,6 +795,45 @@
                     ctx.restore();
                 }
             });
+
+            // 雪地
+            textures.snow = makeCanvasTexture(512, 512, (ctx, w, h) => {
+                ctx.fillStyle = '#eef4ff'; ctx.fillRect(0, 0, w, h);
+                for (let i = 0; i < 1400; i++) {
+                    const a = 0.05 + Math.random() * 0.12;
+                    ctx.fillStyle = Math.random() > 0.5 ? `rgba(200,220,255,${a})` : `rgba(255,255,255,${a})`;
+                    ctx.beginPath(); ctx.arc(Math.random() * w, Math.random() * h, Math.random() * 2.2, 0, Math.PI * 2); ctx.fill();
+                }
+            });
+            textures.snow.wrapS = textures.snow.wrapT = THREE.RepeatWrapping;
+            textures.snow.repeat.set(24, 24);
+
+            // 夜空（球体贴图）
+            textures.sky = makeCanvasTexture(1024, 512, (ctx, w, h) => {
+                const g = ctx.createLinearGradient(0, 0, 0, h);
+                g.addColorStop(0, '#050a1e');
+                g.addColorStop(0.45, '#0b1838');
+                g.addColorStop(0.68, '#1d3a63');
+                g.addColorStop(0.82, '#2f5580');
+                g.addColorStop(1, '#0c1730');
+                ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+                // 星星
+                for (let i = 0; i < 700; i++) {
+                    const y = Math.random() * h * 0.72;
+                    const r = Math.random() * 1.6 + 0.3;
+                    ctx.fillStyle = `rgba(255,255,255,${0.4 + Math.random() * 0.6})`;
+                    ctx.beginPath(); ctx.arc(Math.random() * w, y, r, 0, Math.PI * 2); ctx.fill();
+                }
+                // 月亮
+                const mx = w * 0.72, my = h * 0.22;
+                const mg = ctx.createRadialGradient(mx, my, 6, mx, my, 90);
+                mg.addColorStop(0, 'rgba(255,250,230,1)');
+                mg.addColorStop(0.18, 'rgba(255,248,220,0.95)');
+                mg.addColorStop(0.45, 'rgba(200,215,255,0.25)');
+                mg.addColorStop(1, 'rgba(200,215,255,0)');
+                ctx.fillStyle = mg; ctx.beginPath(); ctx.arc(mx, my, 90, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#fdf8e6'; ctx.beginPath(); ctx.arc(mx, my, 26, 0, Math.PI * 2); ctx.fill();
+            });
         }
 
         // ---------- Materials ----------
@@ -782,7 +892,7 @@
             floor.receiveShadow = true;
             room.add(floor);
 
-            const wallMat = new THREE.MeshStandardMaterial({ map: textures.wall, roughness: 0.95 });
+            const wallMat = new THREE.MeshStandardMaterial({ map: textures.wall, roughness: 0.95, side: THREE.DoubleSide });
             const makeWall = (w, h, pos, ry) => {
                 const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), wallMat);
                 m.position.copy(pos); m.rotation.y = ry;
@@ -1001,27 +1111,27 @@
         }
 
         // ---------- Second floor ----------
-        function buildStairs(parent) {
+        function buildStairs(parent, s) {
             const stepMat = standard(0x8a5a2b);
-            const rise = STAIRS.rise;
-            const run = (STAIRS.zBottom - STAIRS.zTop) / STAIRS.steps;
-            const w = STAIRS.maxX - STAIRS.minX;
-            const cx = (STAIRS.minX + STAIRS.maxX) / 2;
-            for (let i = 0; i < STAIRS.steps; i++) {
-                const zFront = STAIRS.zBottom - i * run;
-                const topY = (i + 1) * rise;
-                const step = new THREE.Mesh(new THREE.BoxGeometry(w, topY, run), stepMat);
-                step.position.set(cx, topY / 2, zFront - run / 2);
+            const run = (s.zBottom - s.zTop) / s.steps;
+            const rise = (s.toY - s.fromY) / s.steps;
+            const w = s.maxX - s.minX;
+            const cx = (s.minX + s.maxX) / 2;
+            for (let i = 0; i < s.steps; i++) {
+                const zFront = s.zBottom - i * run;
+                const topY = s.fromY + (i + 1) * rise;
+                const h = topY - s.fromY;
+                const step = new THREE.Mesh(new THREE.BoxGeometry(w, h, run), stepMat);
+                step.position.set(cx, s.fromY + h / 2, zFront - run / 2);
                 step.castShadow = true; step.receiveShadow = true;
                 parent.add(step);
             }
-            // 扶手（两侧斜杆）
             const railMat = standard(0x5a3d28);
-            const railLen = STAIRS.zBottom - STAIRS.zTop;
-            for (const sx of [STAIRS.minX + 0.12, STAIRS.maxX - 0.12]) {
+            const railLen = s.zBottom - s.zTop;
+            for (const sx of [s.minX + 0.12, s.maxX - 0.12]) {
                 const rail = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.12, railLen + 1), railMat);
-                rail.position.set(sx, 1.0, (STAIRS.zTop + STAIRS.zBottom) / 2);
-                rail.rotation.x = Math.atan2(FLOOR2_Y, railLen);
+                rail.position.set(sx, s.fromY + 1.0, (s.zTop + s.zBottom) / 2);
+                rail.rotation.x = Math.atan2(s.toY - s.fromY, railLen);
                 parent.add(rail);
             }
         }
@@ -1062,29 +1172,26 @@
             addWallBox(44, 0.3, 0, -14, 0, 16.1, 30);            // 后墙
             addWallBox(28, 0.3, -22, 0, Math.PI / 2, 16.1, 30);  // 左墙
             addWallBox(28, 0.3, 22, 0, Math.PI / 2, 16.1, 30);   // 右墙
-            // 隔墙（房间之间，z -14..2）
-            addWallBox(0.3, 16, -6, -6, 0, 16.1, 30);           // 卧室|卫生间 (x=-6)
-            addWallBox(0.3, 16, 10, -6, 0, 16.1, 30);           // 卫生间|电脑房 (x=10)
-            // 走廊-房间墙 z=2，留 3 个门洞：卧室 -16..-13 / 卫生间 0..3 / 电脑房 17..20（正对楼梯顶，加宽）
-            addWallBox(6, 0.3, -19, 2, 0, 16.1, 30);             // x -22..-16
-            addWallBox(13, 0.3, -6.5, 2, 0, 16.1, 30);           // x -13..0
-            addWallBox(14, 0.3, 10, 2, 0, 16.1, 30);             // x 3..17
-            addWallBox(2, 0.3, 21, 2, 0, 16.1, 30);              // x 20..22
+
+            // 内墙（可拆除）：用 registerWall 建为可交互墙体
+            const addInteriorWall = (id, x, y, z, length, thickness, ry) => {
+                if (demolishedWalls.has(id)) return;
+                registerWall({ defaultId: id, name: '隔墙', x, y, z, length, height: 14, thickness, ry });
+            };
+            // 隔墙（房间之间，z -14..2，沿 Z 向）
+            addInteriorWall('wall-partition-1', -6, 23, -6, 16, 0.3, Math.PI / 2);  // 卧室|卫生间 (x=-6)
+            addInteriorWall('wall-partition-2', 10, 23, -6, 16, 0.3, Math.PI / 2);  // 卫生间|电脑房 (x=10)
+            // 走廊-房间墙 z=2，留门洞（沿 X 向）
+            addInteriorWall('wall-hall-1', -19, 23, 2, 6, 0.3, 0);    // x -22..-16
+            addInteriorWall('wall-hall-2', -6.5, 23, 2, 13, 0.3, 0);  // x -13..0
+            addInteriorWall('wall-hall-3', 10, 23, 2, 14, 0.3, 0);    // x 3..17
+            addInteriorWall('wall-hall-4', 21, 23, 2, 2, 0.3, 0);     // x 20..22
 
             // 门（门扇，略开）
-            const doorMat = standard(0x8a5a2b);
-            const addDoor = (cx, cz, ry) => {
-                const d = new THREE.Mesh(new THREE.BoxGeometry(2.6, 2.4, 0.15), doorMat);
-                d.position.set(cx, FLOOR2_Y + 1.2, cz);
-                d.rotation.y = ry;
-                floor2.add(d);
-            };
-            addDoor(-14.5, 2.1, 0.35);
-            addDoor(1.5, 2.1, 0.35);
-            addDoor(18.5, 2.1, 0.35);
+            // 门已拆除（三扇门扇移除，保留门洞）
 
             // 楼梯
-            buildStairs(floor2);
+            buildStairs(floor2, STAIRS[0]);
 
             // 楼梯口左栏杆（防侧入 / 防二楼坠入），位于楼梯左缘 x≈16.9，不阻挡楼梯与门洞
             const railMat = standard(0x5a3d28);
@@ -1103,14 +1210,178 @@
             // 静态碰撞盒：1F 墙
             const pushBox = (minX, maxX, minY, maxY, minZ, maxZ) =>
                 staticColliders.push({ minX, maxX, minY, maxY, minZ, maxZ });
-            pushBox(-22, 22, 0, 15.9, -13.5, -13.1);
-            pushBox(-21.6, -21.2, 0, 15.9, -14, 14);
-            pushBox(21.2, 21.6, 0, 15.9, -14, 14);
+            pushBox(-22, 22, 0, 15.9, -14.15, -13.85);   // 后墙
+            pushBox(-22.15, -21.85, 0, 15.9, -14, 14);   // 左墙
+            pushBox(21.85, 22.15, 0, 15.9, -14, 14);     // 右墙
             // 楼梯左栏杆：一楼侧入护栏（z 2..10）+ 二楼防坠护栏（z 2..14）
             pushBox(16.85, 17.0, 0, 15.9, 2, 10);
             pushBox(16.85, 17.0, 16.1, 18, 2, 14);
+            // 二楼前侧阳台栏杆（防止从二楼走出坠落）+ 碰撞
+            const balconyRail = new THREE.Mesh(new THREE.BoxGeometry(44, 1.1, 0.14), standard(0x5a3d28));
+            balconyRail.position.set(0, 16.6, 13.6);
+            floor2.add(balconyRail);
+            pushBox(-22, 22, 16.1, 18, 13.5, 13.8);
 
             return floor2;
+        }
+
+        // ---------- Third floor (art gallery) + roof ----------
+        function makePhotoPlaceholder(n) {
+            return makeCanvasTexture(320, 240, (ctx, w, h) => {
+                const g = ctx.createLinearGradient(0, 0, 0, h);
+                g.addColorStop(0, '#2a2438'); g.addColorStop(1, '#141020');
+                ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+                ctx.strokeStyle = '#d4af37'; ctx.lineWidth = 6; ctx.strokeRect(34, 34, w - 68, h - 68);
+                ctx.fillStyle = '#d4af37'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                ctx.font = 'bold 42px serif'; ctx.fillText('照片 ' + n, w / 2, h / 2 - 6);
+                ctx.font = '18px serif'; ctx.fillStyle = 'rgba(212,175,55,0.7)';
+                ctx.fillText('photo/' + n + '.jpg', w / 2, h / 2 + 44);
+            });
+        }
+
+        function loadPhotoTexture(base) {
+            const exts = ['.jpg', '.jpeg', '.png', '.webp', '.JPG', '.PNG', '.JPEG'];
+            const loader = new THREE.TextureLoader();
+            return new Promise((resolve) => {
+                let idx = 0;
+                const tryNext = () => {
+                    if (idx >= exts.length) { resolve(null); return; }
+                    loader.load(base + exts[idx++], (t) => { t.colorSpace = THREE.SRGBColorSpace; resolve(t); }, undefined, () => tryNext());
+                };
+                tryNext();
+            });
+        }
+
+        function buildGalleryFrames(parent) {
+            const W = 4, H = 3, B = 0.22;
+            const woodMat = standard(0x6b4a2b);
+            const specs = [];
+            for (const x of [-12, 0, 12]) specs.push({ x, y: FLOOR3_Y + 7, z: -13.6, ry: 0 });
+            for (const z of [-6, 2, 10]) specs.push({ x: -21.6, y: FLOOR3_Y + 7, z, ry: Math.PI / 2 });
+            for (const z of [-6, 2, 10]) specs.push({ x: 21.6, y: FLOOR3_Y + 7, z, ry: -Math.PI / 2 });
+            specs.forEach((sp, i) => {
+                const g = new THREE.Group();
+                g.position.set(sp.x, sp.y, sp.z);
+                g.rotation.y = sp.ry;
+                const top = new THREE.Mesh(new THREE.BoxGeometry(W + 2 * B, B, 0.2), woodMat); top.position.y = H / 2 + B / 2; g.add(top);
+                const bot = new THREE.Mesh(new THREE.BoxGeometry(W + 2 * B, B, 0.2), woodMat); bot.position.y = -H / 2 - B / 2; g.add(bot);
+                const lft = new THREE.Mesh(new THREE.BoxGeometry(B, H + 2 * B, 0.2), woodMat); lft.position.x = -W / 2 - B / 2; g.add(lft);
+                const rgt = new THREE.Mesh(new THREE.BoxGeometry(B, H + 2 * B, 0.2), woodMat); rgt.position.x = W / 2 + B / 2; g.add(rgt);
+                const board = new THREE.Mesh(new THREE.BoxGeometry(W, H, 0.08), standard(0x111111)); board.position.z = -0.03; g.add(board);
+                const photoMat = new THREE.MeshBasicMaterial({ map: makePhotoPlaceholder(i + 1) });
+                const photo = new THREE.Mesh(new THREE.PlaneGeometry(W, H), photoMat);
+                photo.position.z = 0.04; g.add(photo);
+                parent.add(g);
+                // 异步加载本地照片（photo/1.jpg ... photo/9.jpg）
+                loadPhotoTexture('photo/' + (i + 1)).then((tex) => {
+                    if (!tex) return;
+                    photoMat.map = tex; photoMat.needsUpdate = true;
+                    const img = tex.image;
+                    if (img && img.width && img.height) {
+                        const asp = img.width / img.height, inner = W / H;
+                        if (asp > inner) photo.scale.y = inner / asp; else photo.scale.x = asp / inner;
+                    }
+                });
+            });
+        }
+
+        function buildRoof(parent) {
+            const eaveY = FLOOR3_Y + 14;       // 44
+            const ridgeY = eaveY + 10;         // 54
+            const riseH = ridgeY - eaveY;
+            const slope = Math.hypot(14, riseH);
+            const angle = Math.atan2(riseH, 14);
+            const width = 46;
+            const roofMat = new THREE.MeshStandardMaterial({ color: 0x5a3d28, roughness: 0.85 });
+            const snowMat = new THREE.MeshStandardMaterial({ color: 0xeef4ff, roughness: 0.9 });
+
+            const mkPlane = (z, rot, mat, yOff) => {
+                const m = new THREE.Mesh(new THREE.BoxGeometry(width, 0.5, slope), mat);
+                m.position.set(0, (eaveY + ridgeY) / 2 + (yOff || 0), z);
+                m.rotation.x = rot;
+                m.castShadow = true; m.receiveShadow = true;
+                parent.add(m);
+                return m;
+            };
+            mkPlane(7, angle, roofMat, 0);
+            mkPlane(-7, -angle, roofMat, 0);
+            // 屋顶积雪层
+            mkPlane(7, angle, snowMat, 0.35);
+            mkPlane(-7, -angle, snowMat, 0.35);
+            // 屋脊
+            const ridge = new THREE.Mesh(new THREE.BoxGeometry(width + 1, 0.5, 0.8), standard(0x3a2410));
+            ridge.position.set(0, ridgeY, 0); parent.add(ridge);
+
+            // 左右山墙（三角形木质）
+            for (const x of [-22, 22]) {
+                const geo = new THREE.BufferGeometry();
+                geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array([
+                    x, eaveY, -14, x, eaveY, 14, x, ridgeY, 0
+                ]), 3));
+                geo.computeVertexNormals();
+                const tri = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: 0x6b4a2b, side: THREE.DoubleSide, roughness: 0.9 }));
+                parent.add(tri);
+            }
+        }
+
+        function buildThirdFloor() {
+            const floor3 = new THREE.Group();
+
+            const slabMat = new THREE.MeshStandardMaterial({ map: textures.floor, roughness: 0.9 });
+            const slabH = 0.5;
+            const addSlab = (cx, cz, w, d) => {
+                const s = new THREE.Mesh(new THREE.BoxGeometry(w, slabH, d), slabMat);
+                s.position.set(cx, FLOOR3_Y - slabH / 2, cz);
+                s.receiveShadow = true;
+                floor3.add(s);
+            };
+            // 楼板留出楼梯口 x -22..-17, z 2..14
+            addSlab(2.5, 0, 39, 28);      // 主楼板 x -17..22
+            addSlab(-19.5, -6, 5, 16);    // 后左条 x -22..-17, z -14..2
+
+            const wallMat = new THREE.MeshStandardMaterial({ map: textures.wall, roughness: 0.95, side: THREE.DoubleSide });
+            const wallH = 14, wallY = FLOOR3_Y + wallH / 2;
+            const pushBox = (minX, maxX, minY, maxY, minZ, maxZ) =>
+                staticColliders.push({ minX, maxX, minY, maxY, minZ, maxZ });
+            const addWallBox = (w, d, cx, cz, ry) => {
+                const m = new THREE.Mesh(new THREE.BoxGeometry(w, wallH, d), wallMat);
+                m.position.set(cx, wallY, cz); m.rotation.y = ry;
+                floor3.add(m);
+                if (Math.abs(ry) < 0.1) pushBox(cx - w / 2, cx + w / 2, FLOOR3_Y + 0.1, FLOOR3_Y + wallH, cz - d / 2, cz + d / 2);
+                else pushBox(cx - d / 2, cx + d / 2, FLOOR3_Y + 0.1, FLOOR3_Y + wallH, cz - w / 2, cz + w / 2);
+            };
+            addWallBox(44, 0.3, 0, -14, 0);            // 后墙
+            addWallBox(28, 0.3, -22, 0, Math.PI / 2);  // 左墙
+            addWallBox(28, 0.3, 22, 0, Math.PI / 2);   // 右墙
+
+            // 三楼前侧阳台栏杆（防止走出三楼坠落）+ 碰撞
+            const balcRail = new THREE.Mesh(new THREE.BoxGeometry(44, 1.1, 0.14), standard(0x5a3d28));
+            balcRail.position.set(0, FLOOR3_Y + 0.6, 13.6);
+            floor3.add(balcRail);
+            pushBox(-22, 22, FLOOR3_Y + 0.1, FLOOR3_Y + 2, 13.5, 13.8);
+
+            // 二楼→三楼楼梯
+            buildStairs(floor3, STAIRS[1]);
+            // 楼梯口护栏（x=-17，防侧入/防坠入）+ 视觉栏杆
+            const rail = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.0, 12), standard(0x5a3d28));
+            rail.position.set(-17, FLOOR3_Y + 0.5, 8);
+            floor3.add(rail);
+            pushBox(-17.2, -17.0, FLOOR2_Y, FLOOR3_Y, 2, 10);           // 二楼侧入
+            pushBox(-17.2, -17.0, FLOOR3_Y + 0.1, FLOOR3_Y + 2, 2, 14); // 三楼防坠
+
+            // 屋顶
+            buildRoof(floor3);
+
+            // 三楼灯光
+            const l3 = new THREE.PointLight(0xfff0d0, 2.2, 44, 2);
+            l3.position.set(0, FLOOR3_Y + 11, 0); floor3.add(l3);
+            const l3b = new THREE.PointLight(0xffe0c0, 1.6, 30, 2);
+            l3b.position.set(0, FLOOR3_Y + 6, 8); floor3.add(l3b);
+
+            // 照片墙（艺术展览）
+            buildGalleryFrames(floor3);
+
+            return floor3;
         }
 
         // ---------- Christmas Tree ----------
@@ -2019,6 +2290,505 @@
             sparkles.geometry.attributes.position.needsUpdate = true;
         }
 
+        // ---------- Outdoor winter scene ----------
+        let outdoorSnow = null;
+        const climateParts = {};
+
+        function normalizeOutdoorModel(scene, height) {
+            const raw = new THREE.Box3().setFromObject(scene).getSize(new THREE.Vector3());
+            if (raw.y <= 0) return null;
+            scene.scale.setScalar(height / raw.y);
+            scene.updateMatrixWorld(true);
+            const box = new THREE.Box3().setFromObject(scene);
+            const c = box.getCenter(new THREE.Vector3());
+            const holder = new THREE.Group();
+            holder.add(scene);
+            scene.position.set(-c.x, -box.min.y, -c.z);
+            scene.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+            return holder;
+        }
+
+        function buildOutdoor() {
+            const outdoor = new THREE.Group();
+
+            // 雪地（大幅扩展）
+            const ground = new THREE.Mesh(
+                new THREE.PlaneGeometry(600, 600),
+                new THREE.MeshStandardMaterial({ map: textures.snow, roughness: 1.0, metalness: 0.0 })
+            );
+            ground.rotation.x = -Math.PI / 2;
+            ground.position.y = -0.05;
+            ground.receiveShadow = true;
+            outdoor.add(ground);
+            climateParts.ground = ground;
+
+            // 动态夜空穹顶（画布可重绘）
+            const skyCanvas = document.createElement('canvas');
+            skyCanvas.width = 1024; skyCanvas.height = 512;
+            climateParts.skyCanvas = skyCanvas;
+            climateParts.skyCtx = skyCanvas.getContext('2d');
+            const skyTex = new THREE.CanvasTexture(skyCanvas);
+            skyTex.colorSpace = THREE.SRGBColorSpace;
+            climateParts.skyTex = skyTex;
+            const sky = new THREE.Mesh(
+                new THREE.SphereGeometry(300, 40, 24),
+                new THREE.MeshBasicMaterial({ map: skyTex, side: THREE.BackSide, fog: false })
+            );
+            sky.position.y = 10;
+            outdoor.add(sky);
+
+            // 太阳 / 月亮 天体
+            const celestial = new THREE.Mesh(
+                new THREE.SphereGeometry(9, 20, 20),
+                new THREE.MeshBasicMaterial({ color: 0xfff2cc, fog: false })
+            );
+            celestial.position.set(60, 140, -120);
+            outdoor.add(celestial);
+            climateParts.celestial = celestial;
+
+            // 太阳/月亮方向光 + 半球环境光（气候系统控制）
+            const sunLight = new THREE.DirectionalLight(0xbcd0ff, 0.75);
+            sunLight.position.set(-100, 140, 80);
+            outdoor.add(sunLight);
+            const hemi = new THREE.HemisphereLight(0x8fb3e0, 0x1a2438, 0.7);
+            outdoor.add(hemi);
+            climateParts.sunLight = sunLight;
+            climateParts.hemi = hemi;
+
+            // 室外圣诞氛围（程序化）
+            buildOutdoorDecor(outdoor);
+
+            // 室外飘雪
+            outdoorSnow = buildOutdoorSnow(outdoor);
+            climateParts.snow = outdoorSnow;
+
+            // 室外降雨
+            climateParts.rain = buildRain(outdoor);
+
+            // 外景自然场景（GLB，异步克隆摆放）
+            loadOutdoorProps(outdoor);
+
+            return outdoor;
+        }
+
+        function buildOutdoorDecor(parent) {
+            // 彩灯串：沿房屋正面屋檐
+            const pts = [];
+            for (let i = 0; i <= 24; i++) {
+                const x = -22 + (44 * i) / 24;
+                pts.push(new THREE.Vector3(x, 15.5 - Math.abs(Math.sin(i * 0.7)) * 1.2, 14.2));
+            }
+            const curve = new THREE.CatmullRomCurve3(pts);
+            const wire = new THREE.Mesh(new THREE.TubeGeometry(curve, 60, 0.06, 6, false), standard(0x2a2a2a));
+            parent.add(wire);
+            const bulbGeo = new THREE.SphereGeometry(0.2, 8, 8);
+            const cols = [0xff5555, 0xffd94a, 0x55ff88, 0x55aaff, 0xff88cc];
+            for (let i = 0; i <= 48; i++) {
+                const p = curve.getPointAt(i / 48);
+                const m = new THREE.Mesh(bulbGeo, emissive(cols[i % cols.length], 0.0));
+                m.position.copy(p);
+                m.userData = { phase: Math.random() * Math.PI * 2 };
+                parent.add(m);
+                treeLights.push(m);
+            }
+
+            // 室外装饰圣诞树
+            const otree = new THREE.Group();
+            otree.position.set(-28, 0, 22);
+            const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.8, 2, 10), standard(0x5a3d28));
+            trunk.position.y = 1; otree.add(trunk);
+            const green = standard(0x0f5a26);
+            const layers = [{ y: 3, r: 3.4, h: 3.2 }, { y: 5.2, r: 2.7, h: 3 }, { y: 7.3, r: 2, h: 2.6 }, { y: 9.2, r: 1.3, h: 2.2 }];
+            layers.forEach(l => { const c = new THREE.Mesh(new THREE.ConeGeometry(l.r, l.h, 20), green); c.position.y = l.y; c.castShadow = true; otree.add(c); });
+            const star = new THREE.Mesh(new THREE.OctahedronGeometry(0.5, 0), emissive(0xffdd88, 1.4));
+            star.position.y = 10.8; otree.add(star);
+            for (let i = 0; i < 40; i++) {
+                const t = Math.random(); const y = 2.5 + t * 8; const r = (1 - t) * 3.3 + 0.1; const a = Math.random() * Math.PI * 2;
+                const b = new THREE.Mesh(bulbGeo, emissive(cols[i % cols.length], 0.0));
+                b.position.set(Math.cos(a) * r, y, Math.sin(a) * r);
+                b.userData = { phase: Math.random() * Math.PI * 2 };
+                otree.add(b); treeLights.push(b);
+            }
+            parent.add(otree);
+            const treeLight = new THREE.PointLight(0xffcc88, 1.4, 24, 2);
+            treeLight.position.set(-28, 6, 22);
+            parent.add(treeLight);
+
+            // 雪球摆件基座
+            const pedestal = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 1.5, 1.2, 16), standard(0x6b4a2b));
+            pedestal.position.set(-7, 0.6, 22); pedestal.castShadow = true; parent.add(pedestal);
+
+            // “Merry Christmas” 灯牌
+            const signTex = makeCanvasTexture(512, 128, (ctx, w, h) => {
+                const g = ctx.createLinearGradient(0, 0, w, 0);
+                g.addColorStop(0, '#7a1f2b'); g.addColorStop(1, '#0f5a26');
+                ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+                ctx.fillStyle = '#ffe9a8'; ctx.font = 'bold 52px serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                ctx.fillText('Merry Christmas', w / 2, h / 2);
+            });
+            const sign = new THREE.Mesh(new THREE.PlaneGeometry(9, 2.2), new THREE.MeshBasicMaterial({ map: signTex }));
+            sign.position.set(0, 6, 30);
+            parent.add(sign);
+            const signPostL = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 6, 8), standard(0x5a3d28)); signPostL.position.set(-4, 3, 30); parent.add(signPostL);
+            const signPostR = signPostL.clone(); signPostR.position.set(4, 3, 30); parent.add(signPostR);
+        }
+
+        function buildOutdoorSnow(parent) {
+            const count = 3000;
+            const geo = new THREE.BufferGeometry();
+            const pos = new Float32Array(count * 3);
+            const vel = new Float32Array(count);
+            for (let i = 0; i < count; i++) {
+                pos[i * 3] = THREE.MathUtils.randFloatSpread(230);
+                pos[i * 3 + 1] = Math.random() * 60;
+                pos[i * 3 + 2] = THREE.MathUtils.randFloatSpread(230);
+                vel[i] = 0.6 + Math.random() * 1.2;
+            }
+            geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+            geo.setAttribute('aVel', new THREE.BufferAttribute(vel, 1));
+            const tex = makeCanvasTexture(32, 32, (ctx) => {
+                const g = ctx.createRadialGradient(16, 16, 0, 16, 16, 16);
+                g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+                ctx.fillStyle = g; ctx.fillRect(0, 0, 32, 32);
+            });
+            const mat = new THREE.PointsMaterial({ map: tex, size: 0.6, transparent: true, opacity: 0.9, depthWrite: false });
+            const pts = new THREE.Points(geo, mat);
+            parent.add(pts);
+            return pts;
+        }
+
+        function updateOutdoorSnow(dt, t) {
+            if (!outdoorSnow || !outdoorSnow.visible) return;
+            const pos = outdoorSnow.geometry.attributes.position.array;
+            const vel = outdoorSnow.geometry.attributes.aVel.array;
+            for (let i = 0; i < pos.length / 3; i++) {
+                pos[i * 3 + 1] -= vel[i] * dt;
+                pos[i * 3] += Math.sin(t * 1.5 + i) * dt * 0.4;
+                if (pos[i * 3 + 1] < 0) pos[i * 3 + 1] = 60;
+            }
+            outdoorSnow.geometry.attributes.position.needsUpdate = true;
+        }
+
+        // ---------- Climate: time of day + weather ----------
+        const climate = { hour: 19, weather: 'snow', intensity: 0.6 };
+
+        function buildRain(parent) {
+            const count = 2500;
+            const geo = new THREE.BufferGeometry();
+            const pos = new Float32Array(count * 3);
+            const vel = new Float32Array(count);
+            for (let i = 0; i < count; i++) {
+                pos[i * 3] = THREE.MathUtils.randFloatSpread(200);
+                pos[i * 3 + 1] = Math.random() * 60;
+                pos[i * 3 + 2] = THREE.MathUtils.randFloatSpread(200);
+                vel[i] = 26 + Math.random() * 22;
+            }
+            geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+            geo.setAttribute('aVel', new THREE.BufferAttribute(vel, 1));
+            const tex = makeCanvasTexture(8, 32, (ctx, w, h) => {
+                const g = ctx.createLinearGradient(0, 0, 0, h);
+                g.addColorStop(0, 'rgba(255,255,255,0)');
+                g.addColorStop(0.5, 'rgba(200,220,255,0.9)');
+                g.addColorStop(1, 'rgba(255,255,255,0)');
+                ctx.fillStyle = g; ctx.fillRect(w / 2 - 1, 0, 2, h);
+            });
+            const mat = new THREE.PointsMaterial({ map: tex, size: 2.2, transparent: true, opacity: 0.55, depthWrite: false });
+            const pts = new THREE.Points(geo, mat);
+            pts.visible = false;
+            parent.add(pts);
+            return pts;
+        }
+
+        function updateRain(dt) {
+            const rain = climateParts.rain;
+            if (!rain || !rain.visible) return;
+            const pos = rain.geometry.attributes.position.array;
+            const vel = rain.geometry.attributes.aVel.array;
+            for (let i = 0; i < pos.length / 3; i++) {
+                pos[i * 3 + 1] -= vel[i] * dt;
+                if (pos[i * 3 + 1] < 0) pos[i * 3 + 1] = 60;
+            }
+            rain.geometry.attributes.position.needsUpdate = true;
+        }
+
+        function daylightAt(hour) {
+            if (hour < 5 || hour > 21) return 0;
+            if (hour >= 7 && hour <= 18) return 1;
+            if (hour < 7) return (hour - 5) / 2;
+            return (21 - hour) / 3;
+        }
+
+        function skyColorsAt(hour) {
+            const kf = [
+                [0, '#050a1e', '#0c1730'], [5, '#201a3a', '#ff9a6a'], [7, '#5a8fd0', '#ffd9a0'],
+                [12, '#4a90e0', '#bfe3ff'], [17, '#5a86c8', '#ffcf8f'], [19, '#3a2a5a', '#ff8a5a'],
+                [21, '#0b1230', '#1a2a4a'], [24, '#050a1e', '#0c1730'],
+            ];
+            let a = kf[0], b = kf[kf.length - 1];
+            for (let i = 0; i < kf.length - 1; i++) {
+                if (hour >= kf[i][0] && hour <= kf[i + 1][0]) { a = kf[i]; b = kf[i + 1]; break; }
+            }
+            const t = (hour - a[0]) / Math.max(0.001, b[0] - a[0]);
+            return {
+                top: new THREE.Color(a[1]).lerp(new THREE.Color(b[1]), t),
+                bot: new THREE.Color(a[2]).lerp(new THREE.Color(b[2]), t),
+            };
+        }
+
+        function drawSky() {
+            if (!climateParts.skyCtx) return;
+            const ctx = climateParts.skyCtx, w = 1024, h = 512;
+            const hour = climate.hour, weather = climate.weather;
+            let { top, bot } = skyColorsAt(hour);
+            if (weather === 'snow') { top.lerp(new THREE.Color('#9aa6bd'), 0.42); bot.lerp(new THREE.Color('#aab4c8'), 0.42); }
+            if (weather === 'rain') { top.lerp(new THREE.Color('#333c4a'), 0.6); bot.lerp(new THREE.Color('#454f5e'), 0.6); }
+            const g = ctx.createLinearGradient(0, 0, 0, h);
+            g.addColorStop(0, '#' + top.getHexString());
+            g.addColorStop(0.7, '#' + top.clone().lerp(bot, 0.55).getHexString());
+            g.addColorStop(1, '#' + bot.getHexString());
+            ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+            const night = 1 - daylightAt(hour);
+            if (night > 0.05 && weather !== 'rain') {
+                for (let i = 0; i < 650; i++) {
+                    const y = Math.random() * h * 0.72;
+                    const r = Math.random() * 1.6 + 0.3;
+                    ctx.fillStyle = `rgba(255,255,255,${(0.4 + Math.random() * 0.6) * night})`;
+                    ctx.beginPath(); ctx.arc(Math.random() * w, y, r, 0, Math.PI * 2); ctx.fill();
+                }
+            }
+            climateParts.skyTex.needsUpdate = true;
+        }
+
+        function updateCelestial(hour) {
+            const c = climateParts.celestial;
+            if (!c) return;
+            const day = daylightAt(hour);
+            if (day > 0.12) {
+                const t = (hour - 6) / 12;
+                const x = Math.cos(t * Math.PI) * 180;
+                const y = Math.sin(t * Math.PI) * 150 + 12;
+                c.position.set(x, Math.max(y, 12), -90);
+                c.material.color.set(0xfff2cc);
+                c.scale.setScalar(1.5);
+            } else {
+                c.position.set(70, 145, -130);
+                c.material.color.set(0xdfe8ff);
+                c.scale.setScalar(1.0);
+            }
+        }
+
+        function applyClimate() {
+            const hour = climate.hour, weather = climate.weather, intensity = climate.intensity;
+            const day = daylightAt(hour);
+            const night = 1 - day;
+
+            drawSky();
+            updateCelestial(hour);
+
+            // 光照
+            const sun = climateParts.sunLight, hemi = climateParts.hemi;
+            if (sun) {
+                sun.position.copy(climateParts.celestial.position);
+                const overcast = weather === 'clear' ? 1 : 0.45;
+                sun.intensity = (0.12 + day * 1.15) * overcast;
+                sun.color.copy(new THREE.Color(0x7090d0).lerp(new THREE.Color(0xfff0d0), day));
+            }
+            if (hemi) {
+                hemi.intensity = 0.25 + day * 0.6;
+                hemi.color.copy(new THREE.Color(0x3a4a6a).lerp(new THREE.Color(0x9fc0ee), day));
+                if (weather !== 'clear') hemi.color.lerp(new THREE.Color(0x8a93a8), 0.35);
+            }
+
+            // 雾色跟随天空底部
+            const { bot } = skyColorsAt(hour);
+            let fogCol = bot.clone();
+            if (weather === 'snow') fogCol.lerp(new THREE.Color('#aab4c8'), 0.42);
+            if (weather === 'rain') fogCol.lerp(new THREE.Color('#454f5e'), 0.6);
+            if (scene && scene.fog) scene.fog.color.copy(fogCol);
+            if (scene) scene.background = fogCol.clone();
+
+            // 降雪 / 降雨
+            const snow = climateParts.snow, rain = climateParts.rain;
+            if (snow) {
+                const on = weather === 'snow';
+                snow.visible = on;
+                snow.material.opacity = on ? (0.35 + intensity * 0.65) : 0;
+                snow.material.size = on ? (0.4 + intensity * 0.5) : 0.5;
+            }
+            if (rain) {
+                const on = weather === 'rain';
+                rain.visible = on;
+                rain.material.opacity = on ? (0.3 + intensity * 0.5) : 0;
+            }
+        }
+
+        function setupClimateUI() {
+            const btn = document.getElementById('climate-btn');
+            const panel = document.getElementById('climate-panel');
+            const close = document.getElementById('climate-close');
+            const open = () => { panel.classList.add('open'); btn.classList.add('active'); };
+            const closeFn = () => { panel.classList.remove('open'); btn.classList.remove('active'); };
+            btn.addEventListener('click', () => panel.classList.contains('open') ? closeFn() : open());
+            close.addEventListener('click', closeFn);
+
+            const timeSlider = document.getElementById('climate-time');
+            const timeVal = document.getElementById('climate-time-val');
+            const intSlider = document.getElementById('climate-int');
+            const intVal = document.getElementById('climate-int-val');
+            const fmt = (h) => String(Math.floor(h)).padStart(2, '0') + ':' + String(Math.round((h % 1) * 60)).padStart(2, '0');
+
+            timeSlider.addEventListener('input', () => {
+                climate.hour = parseFloat(timeSlider.value);
+                timeVal.textContent = fmt(climate.hour);
+                applyClimate();
+            });
+            intSlider.addEventListener('input', () => {
+                climate.intensity = parseFloat(intSlider.value);
+                intVal.textContent = Math.round(climate.intensity * 100) + '%';
+                applyClimate();
+            });
+            document.querySelectorAll('.climate-w').forEach(b => {
+                b.addEventListener('click', () => {
+                    climate.weather = b.dataset.weather;
+                    document.querySelectorAll('.climate-w').forEach(x => x.classList.toggle('active', x === b));
+                    applyClimate();
+                });
+            });
+            document.querySelectorAll('#climate-panel .lp-preset').forEach(b => {
+                b.addEventListener('click', () => {
+                    climate.hour = parseFloat(b.dataset.time);
+                    timeSlider.value = climate.hour;
+                    timeVal.textContent = fmt(climate.hour);
+                    applyClimate();
+                });
+            });
+            timeVal.textContent = fmt(climate.hour);
+            intVal.textContent = Math.round(climate.intensity * 100) + '%';
+            document.querySelectorAll('.climate-w').forEach(x => x.classList.toggle('active', x.dataset.weather === climate.weather));
+            applyClimate();
+        }
+
+        function loadOutdoorProps(parent) {
+            const loader = new GLTFLoader();
+            const loadOne = (file) => new Promise(res => loader.load(encodeURI('versions/assets/' + file), g => res(g.scene), undefined, () => res(null)));
+            const place = (holder, x, z, rotY, scaleMul) => {
+                if (!holder) return;
+                const g = holder.clone(true);
+                g.position.set(x, 0, z);
+                g.rotation.y = rotY || 0;
+                if (scaleMul && scaleMul !== 1) g.scale.multiplyScalar(scaleMul);
+                parent.add(g);
+            };
+            // 确定性伪随机，保证每次布局一致
+            let seed = 20241225;
+            const rnd = () => { seed = (seed * 1664525 + 1013904223) & 0x7fffffff; return seed / 0x7fffffff; };
+            const pick = (arr) => arr[Math.floor(rnd() * arr.length)];
+
+            const files = [
+                ['snowTree', 'winter/Snow Tree by Jarlan Perez - 1H99E82pKYS.glb'],
+                ['snowyTrees', 'winter/Snowy Trees by Daniel Melchior - 4yANmlVa-5p.glb'],
+                ['treeSnow', 'winter/Tree - with snow by Jakers_H - 269i7SjGmUt.glb'],
+                ['pine', 'Stylized Nature MegaKit.undefined-glb/Pine.glb'],
+                ['tree', 'Stylized Nature MegaKit.undefined-glb/Tree.glb'],
+                ['twisted', 'Stylized Nature MegaKit.undefined-glb/Twisted Tree.glb'],
+                ['deadTree', 'Stylized Nature MegaKit.undefined-glb/Dead Tree.glb'],
+                ['bush', 'Stylized Nature MegaKit.undefined-glb/Bush.glb'],
+                ['fern', 'Stylized Nature MegaKit.undefined-glb/Fern.glb'],
+                ['grass', 'Stylized Nature MegaKit.undefined-glb/Grass.glb'],
+                ['tallGrass', 'Stylized Nature MegaKit.undefined-glb/Tall Grass.glb'],
+                ['flower', 'Stylized Nature MegaKit.undefined-glb/Flower Group.glb'],
+                ['mushroom', 'Stylized Nature MegaKit.undefined-glb/Mushroom.glb'],
+                ['rock', 'Stylized Nature MegaKit.undefined-glb/Rock Medium.glb'],
+                ['pebble', 'Stylized Nature MegaKit.undefined-glb/Pebble Round.glb'],
+                ['rockPath', 'Stylized Nature MegaKit.undefined-glb/Rock Path Round Wide.glb'],
+                ['snowman', 'winter/Snowman by jeremy - aVl3UrWiDg1.glb'],
+                ['globe', 'winter/Snowglobe homage to Watterson by Steve P - 1sY27CemCeu.glb'],
+            ];
+            Promise.all(files.map(([, f]) => loadOne(f))).then((scenes) => {
+                const raw = {};
+                files.forEach(([k], i) => raw[k] = scenes[i]);
+                const M = {
+                    snowTree: normalizeOutdoorModel(raw.snowTree, 11),
+                    snowyTrees: normalizeOutdoorModel(raw.snowyTrees, 10),
+                    treeSnow: normalizeOutdoorModel(raw.treeSnow, 9),
+                    pine: normalizeOutdoorModel(raw.pine, 9),
+                    tree: normalizeOutdoorModel(raw.tree, 8),
+                    twisted: normalizeOutdoorModel(raw.twisted, 8),
+                    deadTree: normalizeOutdoorModel(raw.deadTree, 9),
+                    bush: normalizeOutdoorModel(raw.bush, 2.2),
+                    fern: normalizeOutdoorModel(raw.fern, 1.3),
+                    grass: normalizeOutdoorModel(raw.grass, 0.9),
+                    tallGrass: normalizeOutdoorModel(raw.tallGrass, 1.3),
+                    flower: normalizeOutdoorModel(raw.flower, 0.7),
+                    mushroom: normalizeOutdoorModel(raw.mushroom, 0.7),
+                    rock: normalizeOutdoorModel(raw.rock, 2),
+                    pebble: normalizeOutdoorModel(raw.pebble, 0.6),
+                    rockPath: normalizeOutdoorModel(raw.rockPath, 1.2),
+                    snowman: normalizeOutdoorModel(raw.snowman, 4),
+                    globe: normalizeOutdoorModel(raw.globe, 3),
+                };
+                // 禁放区：房屋周边 + 前院入口 + 装饰树附近
+                const blocked = (x, z) => {
+                    if (Math.abs(x) < 26 && z > -18 && z < 18) return true;
+                    if (z > 14 && z < 42 && Math.abs(x) < 18) return true;
+                    if (Math.hypot(x + 28, z - 22) < 9) return true;
+                    return false;
+                };
+                // 1. 分层森林（多树种、大小错落）
+                const forest = [M.snowTree, M.snowyTrees, M.treeSnow, M.pine, M.tree, M.twisted];
+                for (let i = 0; i < 120; i++) {
+                    const a = rnd() * Math.PI * 2;
+                    const r = 30 + Math.pow(rnd(), 0.72) * 70;
+                    const x = Math.cos(a) * r, z = Math.sin(a) * r;
+                    if (blocked(x, z)) continue;
+                    const type = rnd() < 0.1 ? M.deadTree : pick(forest);
+                    place(type, x, z, rnd() * Math.PI * 2, 0.8 + rnd() * 1.0);
+                }
+                // 2. 林下植被（灌木/蕨/草/花）
+                const under = [M.bush, M.fern, M.grass, M.tallGrass, M.flower];
+                for (let i = 0; i < 140; i++) {
+                    const a = rnd() * Math.PI * 2;
+                    const r = 26 + rnd() * 66;
+                    const x = Math.cos(a) * r, z = Math.sin(a) * r;
+                    if (blocked(x, z)) continue;
+                    place(pick(under), x, z, rnd() * Math.PI * 2, 0.6 + rnd() * 0.9);
+                }
+                // 3. 岩石 / 卵石
+                for (let i = 0; i < 40; i++) {
+                    const a = rnd() * Math.PI * 2;
+                    const r = 26 + rnd() * 64;
+                    const x = Math.cos(a) * r, z = Math.sin(a) * r;
+                    if (blocked(x, z)) continue;
+                    place(rnd() < 0.4 ? M.rock : M.pebble, x, z, rnd() * Math.PI * 2, 0.6 + rnd() * 0.9);
+                }
+                // （房屋门口的岩石层/石径已移除）
+                // 5. 蘑菇点缀
+                for (let i = 0; i < 18; i++) {
+                    const a = rnd() * Math.PI * 2;
+                    const r = 30 + rnd() * 42;
+                    const x = Math.cos(a) * r, z = Math.sin(a) * r;
+                    if (blocked(x, z)) continue;
+                    place(M.mushroom, x, z, rnd() * 6.28, 0.8 + rnd() * 0.8);
+                }
+                // 6. 前院雪人
+                place(M.snowman, 11, 24, 0.3, 1);
+                place(M.snowman, -12, 28, -0.4, 0.9);
+                place(M.snowman, 16, 31, 0.8, 1.1);
+                // 7. 雪球摆件（放在基座上，基座在 buildOutdoorDecor 内）
+                if (M.globe) { const g = M.globe.clone(true); g.position.set(-7, 1.2, 22); parent.add(g); }
+
+                // 8. 房屋四角立柱暖灯
+                for (const [x, z] of [[-22, 14], [22, 14], [-22, -14], [22, -14]]) {
+                    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 4, 8), standard(0x3a2410));
+                    post.position.set(x * 1.02, 2, z * 1.02); parent.add(post);
+                    const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.35, 12, 12), emissive(0xffcc77, 1.4));
+                    lamp.position.set(x * 1.02, 4.2, z * 1.02); parent.add(lamp);
+                    const pl = new THREE.PointLight(0xffcc88, 0.8, 14, 2);
+                    pl.position.set(x * 1.02, 4.2, z * 1.02); parent.add(pl);
+                }
+            });
+        }
+
         // ---------- Audio: Jingle Bells (WebAudio) ----------
         let audioPlaying = false;
         function playJingleBells() {
@@ -2200,8 +2970,8 @@
             raycaster.setFromCamera(pointer, camera);
             const pt = new THREE.Vector3();
             if (raycaster.ray.intersectPlane(moveDrag.plane, pt)) {
-                moveSelected.position.x = clamp(pt.x + moveDrag.offset.x, -21, 21);
-                moveSelected.position.z = clamp(pt.z + moveDrag.offset.z, -13, 13);
+                moveSelected.position.x = clamp(pt.x + moveDrag.offset.x, -WORLD_BOUND, WORLD_BOUND);
+                moveSelected.position.z = clamp(pt.z + moveDrag.offset.z, -WORLD_BOUND, WORLD_BOUND);
             }
             updateMoveHighlight();
         }
@@ -2219,6 +2989,7 @@
         }
         function onPointerMove(e) {
             if (devModeActive) {
+                if (wallGhost) { updateWallGhost(e); return; }
                 if (devGhost) { updateDevGhost(e); return; }
                 return;
             }
@@ -2234,6 +3005,7 @@
         }
         function onPointerUp(e) {
             if (devModeActive) {
+                if (wallGhost) { placeWallGhost(); return; }
                 if (devGhost) { placeDevGhost(); return; }
                 devPick(e);
                 return;
@@ -2294,14 +3066,13 @@
             { id: 'decorations', name: '装饰串 · Decorations', file: 'versions/assets/ChristmasKit/Decorations.glb', pos: [-11, 0, 3], height: 0.7, desc: '一串装饰。🔵' },
             { id: 'socks-glb', name: '圣诞袜 · Socks', file: 'versions/assets/ChristmasKit/Socks.glb', pos: [6.5, 7.6, -11.7], height: 0.6, desc: '圣诞袜。🧦' },
             { id: 'stars', name: '星星 · Stars', file: 'versions/assets/ChristmasKit/Stars.glb', pos: [-16.5, 0, -3], height: 0.5, desc: '闪闪的星星。⭐' },
-
+        
             // ===== 二楼：卧室（x -22..-6, z -14..-4）=====
             { id: 'bed', name: '双人床 · Bed', file: 'versions/assets/Furniture Kit-glb/Bed Double.glb', pos: [-18, 16, -12], height: 1.6, desc: '温馨的双人床。🛏️' },
             { id: 'nightstand', name: '床头柜 · Night Stand', file: 'versions/assets/Ultimate House Interior Pack-glb/Night Stand.glb', pos: [-12, 16, -12], height: 1.2, desc: '床头柜。' },
             { id: 'bedlamp', name: '床头灯 · Table Lamp', file: 'versions/assets/Ultimate House Interior Pack-glb/Table Lamp.glb', pos: [-12, 17.1, -12], height: 0.9, desc: '柔和的床头灯。🛋️' },
             { id: 'wardrobe2', name: '大衣柜 · Wardrobe', file: 'versions/assets/Ultimate Interior Props Pack-glb/Large Wardrobe.glb', pos: [-21, 16, -6], height: 5.0, desc: '卧室衣柜。' },
             { id: 'floorlamp', name: '落地灯 · Floor Lamp', file: 'versions/assets/Furniture Kit-glb/Lamp Round Floor.glb', pos: [-20, 16, -10], height: 3.5, desc: '落地灯。💡' },
-            { id: 'bedrug', name: '地毯 · Rug', file: 'versions/assets/Ultimate House Interior Pack-glb/Round Rug.glb', pos: [-14, 16, -8], height: 0.1, desc: '床边地毯。' },
             { id: 'bedplant', name: '盆栽 · Potted Plant', file: 'versions/assets/Furniture Kit-glb/Potted Plant.glb', pos: [-7, 16, -13], height: 1.4, desc: '卧室绿植。🌿' },
             { id: 'bedpainting', name: '装饰画 · Painting', file: 'versions/assets/Ultimate Interior Props Pack-glb/Painting Canvas.glb', pos: [-18, 17.5, -13.6], height: 1.6, desc: '墙上的装饰画。🖼️' },
 
@@ -2420,6 +3191,25 @@
                 ['Household Props 001-glb/Ladder.glb', 3.0], ['Household Props 001-glb/Dumbbell.glb', 0.3], ['Household Props 001-glb/Telescope.glb', 2.0],
                 ['Household Props 001-glb/Headphones.glb', 0.4], ['Household Props 001-glb/Rubber Duck.glb', 0.3],
             ]},
+            { cat: '门窗', items: [
+                ['Doorway by Kenney - NjrIKzZLYv.glb', 2.4], ['Furniture Kit-glb/Doorway.glb', 2.4], ['Furniture Kit-glb/Doorway Open.glb', 2.4],
+                ['Furniture Kit-glb/Doorway Front.glb', 2.4], ['Furniture Kit-glb/Wall Doorway.glb', 2.4], ['Furniture Kit-glb/Wall Doorway Wide.glb', 2.4],
+                ['Ultimate House Interior Pack-glb/Door.glb', 2.4], ['Ultimate House Interior Pack-glb/Door Double.glb', 2.4],
+            ]},
+            { cat: '冬日外景', items: [
+                ['winter/Snow Tree by Jarlan Perez - 1H99E82pKYS.glb', 10], ['winter/Snowy Trees by Daniel Melchior - 4yANmlVa-5p.glb', 10],
+                ['winter/Tree - with snow by Jakers_H - 269i7SjGmUt.glb', 9], ['winter/Snowman by jeremy - aVl3UrWiDg1.glb', 4],
+                ['winter/Snowman by Carlos Sanchez Witt - cKYkfU3kdWC.glb', 4], ['winter/Snowman by Dakota_Du - WpcCKFuRPc.glb', 4],
+                ['winter/Snowglobe homage to Watterson by Steve P - 1sY27CemCeu.glb', 3],
+                ['Stylized Nature MegaKit.undefined-glb/Pine.glb', 9], ['Stylized Nature MegaKit.undefined-glb/Tree.glb', 8],
+                ['Stylized Nature MegaKit.undefined-glb/Twisted Tree.glb', 8], ['Stylized Nature MegaKit.undefined-glb/Dead Tree.glb', 9],
+                ['Stylized Nature MegaKit.undefined-glb/Bush.glb', 2], ['Stylized Nature MegaKit.undefined-glb/Fern.glb', 1.2],
+                ['Stylized Nature MegaKit.undefined-glb/Grass.glb', 0.8], ['Stylized Nature MegaKit.undefined-glb/Tall Grass.glb', 1.2],
+                ['Stylized Nature MegaKit.undefined-glb/Rock Medium.glb', 2], ['Stylized Nature MegaKit.undefined-glb/Pebble Round.glb', 0.6],
+                ['Stylized Nature MegaKit.undefined-glb/Pebble Square.glb', 0.6], ['Stylized Nature MegaKit.undefined-glb/Rock Path Round Wide.glb', 1.5],
+                ['Stylized Nature MegaKit.undefined-glb/Mushroom.glb', 0.6], ['Stylized Nature MegaKit.undefined-glb/Plant.glb', 1.2],
+                ['Stylized Nature MegaKit.undefined-glb/Flower Group.glb', 0.6],
+            ]},
             { cat: '其他模型', items: [
                 ['Little Bookcase by Don Carson - 74tXfxoDB9b.glb', 4.2], ['Bar Table by Nick Slough - 5sbtN1v3sac.glb', 3.0],
                 ['Vending Machine.glb', 5.0], ['Piano by Bruno Oliveira - 5vbJ5vildOq.glb', 3.5],
@@ -2471,6 +3261,7 @@
                 buildDevCatalogUI('');
             } else {
                 cancelDevGhost();
+                cancelWallGhost();
                 selectDevItem(null);
                 controls.enabled = true;
                 btn.classList.remove('active');
@@ -2538,13 +3329,14 @@
             const floors = [
                 { y: 0, plane: new THREE.Plane(UP, 0) },
                 { y: FLOOR2_Y, plane: new THREE.Plane(UP, -FLOOR2_Y) },
+                { y: FLOOR3_Y, plane: new THREE.Plane(UP, -FLOOR3_Y) },
             ];
             const pt = new THREE.Vector3();
             let best = null;
             for (const fl of floors) {
                 const hit = ray.intersectPlane(fl.plane, pt);
                 if (!hit) continue;
-                if (hit.x < -21 || hit.x > 21 || hit.z < -13 || hit.z > 13) continue;
+                if (hit.x < -WORLD_BOUND || hit.x > WORLD_BOUND || hit.z < -WORLD_BOUND || hit.z > WORLD_BOUND) continue;
                 const d = ray.origin.distanceTo(hit);
                 if (!best || d < best.d) best = { hit: hit.clone(), y: fl.y, d };
             }
@@ -2595,8 +3387,23 @@
             const inpZ = document.getElementById('dev-inp-z');
             const inpRy = document.getElementById('dev-inp-ry');
             const inpScale = document.getElementById('dev-inp-scale');
+            const inpLen = document.getElementById('dev-inp-len');
+            const inpH = document.getElementById('dev-inp-h');
+            const lblScale = document.getElementById('dev-lbl-scale');
+            const lblLen = document.getElementById('dev-lbl-len');
+            const lblH = document.getElementById('dev-lbl-h');
             const has = !!devSelected;
-            [inpX, inpY, inpZ, inpRy, inpScale].forEach(i => i.disabled = !has);
+            const isWall = has && devSelected.isWall;
+            [inpX, inpY, inpZ, inpRy].forEach(i => i.disabled = !has);
+            inpScale.disabled = !has || isWall;
+            inpLen.disabled = !has || !isWall;
+            inpH.disabled = !has || !isWall;
+            lblScale.style.display = isWall ? 'none' : '';
+            inpScale.style.display = isWall ? 'none' : '';
+            lblLen.style.display = isWall ? '' : 'none';
+            inpLen.style.display = isWall ? '' : 'none';
+            lblH.style.display = isWall ? '' : 'none';
+            inpH.style.display = isWall ? '' : 'none';
             if (devSelected) {
                 nameEl.textContent = devSelected.name || devSelected.id;
                 const p = devSelected.group.position;
@@ -2604,7 +3411,12 @@
                 inpY.value = p.y.toFixed(2);
                 inpZ.value = p.z.toFixed(2);
                 inpRy.value = Math.round(devSelected.group.rotation.y * 180 / Math.PI);
-                inpScale.value = (devSelected.group.scale ? devSelected.group.scale.x : 1).toFixed(2);
+                if (isWall) {
+                    inpLen.value = ((devSelected.wallLength || 1) * (devSelected.group.scale ? devSelected.group.scale.x : 1)).toFixed(2);
+                    inpH.value = devSelected.wallHeight.toFixed(2);
+                } else {
+                    inpScale.value = (devSelected.group.scale ? devSelected.group.scale.x : 1).toFixed(2);
+                }
                 if (moveRing) {
                     const box = new THREE.Box3().setFromObject(devSelected.group);
                     moveRing.visible = true;
@@ -2613,21 +3425,45 @@
                 }
             } else {
                 nameEl.textContent = '未选中';
-                [inpX, inpY, inpZ, inpRy, inpScale].forEach(i => i.value = '');
+                [inpX, inpY, inpZ, inpRy, inpScale, inpLen, inpH].forEach(i => i.value = '');
                 if (moveRing) moveRing.visible = false;
             }
+        }
+
+        function wallSetHeight(w, h) {
+            h = clamp(h, 1, 16);
+            const bottomY = w.group.position.y - w.wallHeight / 2;
+            const mesh = w.group.children.find(c => c.isMesh);
+            if (mesh) {
+                mesh.geometry.dispose();
+                mesh.geometry = new THREE.BoxGeometry(w.wallLength, h, w.wallThickness);
+            }
+            w.wallHeight = h;
+            w.group.position.y = bottomY + h / 2;
         }
 
         function applyDevCoords() {
             if (!devSelected) return;
             const p = devSelected.group.position;
-            p.x = clamp(parseFloat(document.getElementById('dev-inp-x').value) || 0, -21, 21);
+            p.x = clamp(parseFloat(document.getElementById('dev-inp-x').value) || 0, -WORLD_BOUND, WORLD_BOUND);
             p.y = clamp(parseFloat(document.getElementById('dev-inp-y').value) || 0, 0, 29);
-            p.z = clamp(parseFloat(document.getElementById('dev-inp-z').value) || 0, -13, 13);
+            p.z = clamp(parseFloat(document.getElementById('dev-inp-z').value) || 0, -WORLD_BOUND, WORLD_BOUND);
             devSelected.group.rotation.y = (parseFloat(document.getElementById('dev-inp-ry').value) || 0) * Math.PI / 180;
-            const s = clamp(parseFloat(document.getElementById('dev-inp-scale').value) || 1, 0.1, 10);
-            devSelected.group.scale.setScalar(s);
-            if (devSelected.scale !== undefined) devSelected.scale = s;
+            if (devSelected.isWall) {
+                const len = clamp(parseFloat(document.getElementById('dev-inp-len').value) || 1, 0.5, 40);
+                devSelected.group.scale.x = len / (devSelected.wallLength || 1);
+                const h = clamp(parseFloat(document.getElementById('dev-inp-h').value) || devSelected.wallHeight, 1, 16);
+                if (Math.abs(h - devSelected.wallHeight) > 0.001) {
+                    // 保持墙底不动，向上/下改变高度
+                    const bottomY = p.y - devSelected.wallHeight / 2;
+                    wallSetHeight(devSelected, h);
+                    p.y = bottomY + h / 2;
+                }
+            } else {
+                const s = clamp(parseFloat(document.getElementById('dev-inp-scale').value) || 1, 0.1, 10);
+                devSelected.group.scale.setScalar(s);
+                if (devSelected.scale !== undefined) devSelected.scale = s;
+            }
             checkAlignmentHint(devSelected.group);
             refreshColliders();
             savePositions();
@@ -2637,7 +3473,7 @@
             const hint = document.getElementById('dev-align-hint');
             if (!group) { hint.classList.remove('show'); return; }
             const box = new THREE.Box3().setFromObject(group);
-            const onGround = Math.abs(box.min.y) < 0.3 || Math.abs(box.min.y - FLOOR2_Y) < 0.3;
+            const onGround = Math.abs(box.min.y) < 0.3 || Math.abs(box.min.y - FLOOR2_Y) < 0.3 || Math.abs(box.min.y - FLOOR3_Y) < 0.3;
             const nearWall = Math.abs(box.max.z + 14) < 0.3 || Math.abs(box.min.z - 14) < 0.3 ||
                              Math.abs(box.max.x + 22) < 0.3 || Math.abs(box.min.x - 22) < 0.3;
             if (onGround || nearWall) {
@@ -2651,9 +3487,9 @@
         function devMoveSelected(dx, dy, dz) {
             if (!devSelected) return;
             const p = devSelected.group.position;
-            p.x = clamp(p.x + dx, -21, 21);
+            p.x = clamp(p.x + dx, -WORLD_BOUND, WORLD_BOUND);
             p.y = clamp(p.y + dy, 0, 29);
-            p.z = clamp(p.z + dz, -13, 13);
+            p.z = clamp(p.z + dz, -WORLD_BOUND, WORLD_BOUND);
             updateDevSelectedInfo();
             checkAlignmentHint(devSelected.group);
             refreshColliders();
@@ -2681,6 +3517,7 @@
 
         function deleteDevSelected() {
             if (!devSelected) return;
+            if (devSelected.defaultId) { demolishedWalls.add(devSelected.defaultId); saveDemolishedWalls(); }
             const idx = interactables.indexOf(devSelected);
             if (idx >= 0) interactables.splice(idx, 1);
             scene.remove(devSelected.group);
@@ -2700,10 +3537,13 @@
         function exportScene() {
             const items = interactables.map(i => ({
                 id: i.id, name: i.name, file: i.file || null, height: i.height || null,
+                isWall: !!i.isWall, wallLength: i.wallLength || null, wallHeight: i.wallHeight || null,
+                wallThickness: i.wallThickness || null, defaultId: i.defaultId || null,
                 x: i.group.position.x, y: i.group.position.y, z: i.group.position.z,
                 ry: i.group.rotation.y, scale: i.group.scale ? i.group.scale.x : null,
             }));
-            const blob = new Blob([JSON.stringify({ version: 1, items }, null, 2)], { type: 'application/json' });
+            const data = { version: 2, items, demolishedWalls: [...demolishedWalls] };
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url; a.download = 'christmas_room_scene.json';
@@ -2725,6 +3565,16 @@
         }
 
         function spawnImportedItem(item) {
+            if (item.isWall) {
+                registerWall({
+                    x: item.x, y: item.y, z: item.z,
+                    length: item.wallLength || 3, height: item.wallHeight || 14, thickness: item.wallThickness || 0.3,
+                    ry: item.ry || 0, name: item.name, defaultId: item.defaultId || null
+                });
+                const w = interactables[interactables.length - 1];
+                if (item.scale != null && w && w.group) w.group.scale.x = item.scale;
+                return Promise.resolve();
+            }
             return loadDevModel({ file: item.file }).then((modelScene) => {
                 if (!modelScene) return;
                 const holder = buildDevHolder(modelScene, item.height || 2);
@@ -2743,6 +3593,17 @@
 
         function applyImportedScene(data) {
             if (!data || !Array.isArray(data.items)) { showInfo('导入失败', '格式不正确。'); return; }
+            if (Array.isArray(data.demolishedWalls)) {
+                demolishedWalls = new Set(data.demolishedWalls);
+                saveDemolishedWalls();
+                for (const i of [...interactables]) {
+                    if (i.defaultId && demolishedWalls.has(i.defaultId)) {
+                        const idx = interactables.indexOf(i);
+                        if (idx >= 0) interactables.splice(idx, 1);
+                        scene.remove(i.group);
+                    }
+                }
+            }
             Promise.all(data.items.map(item => {
                 const existing = interactables.find(i => i.id === item.id);
                 if (existing) {
@@ -2751,7 +3612,7 @@
                     if (item.scale != null && existing.group.scale) existing.group.scale.setScalar(item.scale);
                     return Promise.resolve();
                 }
-                return item.file ? spawnImportedItem(item) : Promise.resolve();
+                return (item.file || item.isWall) ? spawnImportedItem(item) : Promise.resolve();
             })).then(() => {
                 refreshColliders();
                 savePositions();
@@ -2762,6 +3623,7 @@
         function setupDevEvents() {
             document.getElementById('dev-btn').addEventListener('click', toggleDevMode);
             document.getElementById('dev-close').addEventListener('click', () => setDevMode(false));
+            document.getElementById('dev-wall-btn').addEventListener('click', toggleWallBuild);
             document.getElementById('dev-search').addEventListener('input', (e) => buildDevCatalogUI(e.target.value));
             document.getElementById('dev-export').addEventListener('click', exportScene);
             document.getElementById('dev-import').addEventListener('click', () => document.getElementById('dev-import-file').click());
@@ -2772,8 +3634,16 @@
             ['dev-inp-x', 'dev-inp-y', 'dev-inp-z', 'dev-inp-ry', 'dev-inp-scale'].forEach(id => {
                 document.getElementById(id).addEventListener('change', applyDevCoords);
             });
+            document.getElementById('dev-inp-len').addEventListener('change', applyDevCoords);
+            document.getElementById('dev-inp-h').addEventListener('change', applyDevCoords);
             window.addEventListener('keydown', (e) => {
                 if (!devModeActive) return;
+                if (wallGhost) {
+                    if (e.code === 'KeyQ') { wallGhost.group.rotation.y += Math.PI / 2; e.preventDefault(); }
+                    else if (e.code === 'KeyE') { wallGhost.group.rotation.y -= Math.PI / 2; e.preventDefault(); }
+                    else if (e.code === 'Escape') { cancelWallGhost(); }
+                    return;
+                }
                 if (devGhost) {
                     if (e.code === 'Escape') { cancelDevGhost(); }
                     return;
@@ -2794,6 +3664,117 @@
                 }
                 e.preventDefault();
             });
+        }
+
+        // ---------- Wall build / demolish ----------
+        let wallCounter = 0;
+        let wallGhost = null;        // { group, length, thickness, height, floorY }
+        let demolishedWalls = new Set();
+        const WALL_DEMO_KEY = 'christmas_room_demolished_walls_v1';
+
+        function wallMaterial() {
+            return new THREE.MeshStandardMaterial({ map: textures.wall, roughness: 0.95 });
+        }
+
+        function registerWall(opts) {
+            const { x, y, z, length, height, thickness, ry, name, defaultId } = opts;
+            const group = new THREE.Group();
+            const mesh = new THREE.Mesh(new THREE.BoxGeometry(length, height, thickness), wallMaterial());
+            mesh.castShadow = true; mesh.receiveShadow = true;
+            group.add(mesh);
+            group.position.set(x, y, z);
+            group.rotation.y = ry || 0;
+            scene.add(group);
+            const id = defaultId || ('wall-' + (++wallCounter));
+            registerInteractable(group, {
+                id, name: name || '墙体', desc: '点击选中，可编辑/拆除。', activate: () => {},
+                isWall: true, wallLength: length, wallHeight: height, wallThickness: thickness,
+                defaultId: defaultId || null
+            });
+            return group;
+        }
+
+        function loadDemolishedWalls() {
+            try { demolishedWalls = new Set(JSON.parse(localStorage.getItem(WALL_DEMO_KEY) || '[]')); }
+            catch (e) { demolishedWalls = new Set(); }
+        }
+        function saveDemolishedWalls() {
+            try { localStorage.setItem(WALL_DEMO_KEY, JSON.stringify([...demolishedWalls])); } catch (e) {}
+        }
+
+        // 建墙：墙幽灵跟随鼠标，吸附地面 + 0.25 网格 + 90° 旋转
+        function toggleWallBuild() {
+            if (wallGhost) { cancelWallGhost(); return; }
+            cancelDevGhost();
+            const length = 3, thickness = 0.3;
+            const group = new THREE.Group();
+            const mesh = new THREE.Mesh(new THREE.BoxGeometry(length, 16, thickness), wallMaterial());
+            mesh.material.transparent = true; mesh.material.opacity = 0.5; mesh.material.depthWrite = false;
+            group.add(mesh);
+            group.position.set(0, 8, 0);
+            scene.add(group);
+            wallGhost = { group, mesh, length, thickness, height: 16, floorY: 0 };
+            document.getElementById('dev-align-hint').textContent = '✓ 墙已吸附，点击放置';
+            document.getElementById('dev-align-hint').classList.add('show');
+        }
+
+        function updateWallGhost(e) {
+            if (!wallGhost) return;
+            setPointerFromEvent(e);
+            raycaster.setFromCamera(pointer, camera);
+            const ray = raycaster.ray;
+            const pt = new THREE.Vector3();
+            let best = null;
+            for (const fl of [{ y: 0, plane: new THREE.Plane(UP, 0) }, { y: FLOOR2_Y, plane: new THREE.Plane(UP, -FLOOR2_Y) }, { y: FLOOR3_Y, plane: new THREE.Plane(UP, -FLOOR3_Y) }]) {
+                const hit = ray.intersectPlane(fl.plane, pt);
+                if (!hit) continue;
+                if (hit.x < -WORLD_BOUND || hit.x > WORLD_BOUND || hit.z < -WORLD_BOUND || hit.z > WORLD_BOUND) continue;
+                const d = ray.origin.distanceTo(hit);
+                if (!best || d < best.d) best = { hit: hit.clone(), floorY: fl.y, d };
+            }
+            if (!best) return;
+            const gx = Math.round(best.hit.x * 4) / 4;
+            const gz = Math.round(best.hit.z * 4) / 4;
+            const height = best.floorY >= FLOOR2_Y - 0.01 ? 14 : 16;
+            if (wallGhost.height !== height) {
+                wallGhost.mesh.geometry.dispose();
+                wallGhost.mesh.geometry = new THREE.BoxGeometry(wallGhost.length, height, wallGhost.thickness);
+            }
+            wallGhost.height = height;
+            wallGhost.floorY = best.floorY;
+            wallGhost.group.position.set(gx, best.floorY + height / 2, gz);
+            wallGhost.group.rotation.y = Math.round(wallGhost.group.rotation.y / (Math.PI / 2)) * (Math.PI / 2);
+        }
+
+        function placeWallGhost() {
+            if (!wallGhost) return;
+            const g = wallGhost.group;
+            registerWall({
+                x: g.position.x, y: g.position.y, z: g.position.z,
+                length: wallGhost.length, height: wallGhost.height, thickness: wallGhost.thickness, ry: g.rotation.y
+            });
+            scene.remove(g);
+            wallGhost = null;
+            document.getElementById('dev-align-hint').classList.remove('show');
+            refreshColliders();
+            savePositions();
+            selectDevItem(interactables[interactables.length - 1]);
+        }
+
+        function cancelWallGhost() {
+            if (!wallGhost) return;
+            scene.remove(wallGhost.group);
+            wallGhost = null;
+            document.getElementById('dev-align-hint').classList.remove('show');
+        }
+
+        function applyDevWallLength() {
+            if (!devSelected || !devSelected.isWall) return;
+            const len = clamp(parseFloat(document.getElementById('dev-inp-len').value) || 1, 0.5, 40);
+            const base = devSelected.wallLength || 1;
+            devSelected.group.scale.x = len / base;
+            refreshColliders();
+            savePositions();
         }
 
         // ---------- Position save / load ----------
@@ -2832,7 +3813,7 @@
         function refreshColliders() {
             activeColliders = staticColliders.slice();
             for (const i of interactables) {
-                if (!SOLID_IDS.includes(i.id)) continue;
+                if (!(i.isWall || SOLID_IDS.includes(i.id))) continue;
                 const box = new THREE.Box3().setFromObject(i.group);
                 if (box.isEmpty()) continue;
                 activeColliders.push({
@@ -2844,7 +3825,7 @@
         }
 
         function collidesAt(x, feetY, z) {
-            if (x < -21.5 || x > 21.5 || z < -13.5 || z > 13.5) return true;
+            if (x < -WORLD_BOUND || x > WORLD_BOUND || z < -WORLD_BOUND || z > WORLD_BOUND) return true;
             const top = feetY + PLAYER.height;
             const r = PLAYER.radius;
             for (const c of activeColliders) {
@@ -2854,23 +3835,27 @@
             return false;
         }
 
-        function stairHeightAt(z) {
-            if (z >= STAIRS.zBottom - 0.001) return 0;
-            if (z <= STAIRS.zTop) return FLOOR2_Y;
-            const run = (STAIRS.zBottom - STAIRS.zTop) / STAIRS.steps;
-            let i = Math.floor((STAIRS.zBottom - z) / run);
-            i = Math.max(0, Math.min(STAIRS.steps - 1, i));
-            return (i + 1) * STAIRS.rise;
+        function stairHeightAt(s, z) {
+            if (z >= s.zBottom - 0.001) return s.fromY;
+            if (z <= s.zTop) return s.toY;
+            const run = (s.zBottom - s.zTop) / s.steps;
+            const rise = (s.toY - s.fromY) / s.steps;
+            let i = Math.floor((s.zBottom - z) / run);
+            i = Math.max(0, Math.min(s.steps - 1, i));
+            return s.fromY + (i + 1) * rise;
         }
 
         function floorHeightAt(x, z, currentFeetY) {
             // 楼梯（离散台阶，带容差防止瞬移）
-            if (x > STAIRS.minX && x < STAIRS.maxX && z > STAIRS.zTop && z < STAIRS.zBottom) {
-                const h = stairHeightAt(z);
-                if (Math.abs(currentFeetY - h) < 1.6) return h;
-                return currentFeetY; // 楼梯下方/上方，保持当前高度
+            for (const s of STAIRS) {
+                if (x > s.minX && x < s.maxX && z > s.zTop && z < s.zBottom) {
+                    const h = stairHeightAt(s, z);
+                    if (Math.abs(currentFeetY - h) < 1.6) return h;
+                    return currentFeetY; // 楼梯下方/上方，保持当前高度
+                }
             }
-            // 二层
+            // 楼层
+            if (currentFeetY > 22) return FLOOR3_Y;
             if (currentFeetY > 8) return FLOOR2_Y;
             return 0;
         }
@@ -2923,55 +3908,36 @@
             fpsHands = new THREE.Group();
             camera.add(fpsHands);
 
-            const sleeveMat = standard(0xcc2233);
-            const gloveMat = standard(0xf0c8a0);
-            const trimMat = standard(0xf5f0e0);
+            const handMat = standard(0xffffff, { roughness: 0.9 });
 
-            // 两只手臂 + 手掌（左右对称，从画面两侧伸向中间）
-            const makeArm = (side) => {
-                const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 0.85, 12), sleeveMat);
-                arm.position.set(0.5 * side, -0.55, -0.9);
-                arm.rotation.set(0.5, -0.5 * side, 0.12 * side);
-                fpsHands.add(arm);
+            // 底部左右两个白色圆球当作双手，自然地捧着中间的圣诞礼物
+            const handL = new THREE.Mesh(new THREE.SphereGeometry(0.12, 16, 12), handMat);
+            handL.position.set(-0.26, -0.26, -0.55);
+            fpsHands.add(handL);
+            const handR = new THREE.Mesh(new THREE.SphereGeometry(0.12, 16, 12), handMat);
+            handR.position.set(0.26, -0.26, -0.55);
+            fpsHands.add(handR);
 
-                const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.12, 12), trimMat);
-                cuff.position.set(0.34 * side, -0.35, -0.74);
-                cuff.rotation.set(0.5, -0.5 * side, 0.12 * side);
-                fpsHands.add(cuff);
-
-                const hand = new THREE.Mesh(new THREE.SphereGeometry(0.14, 16, 12), gloveMat);
-                hand.scale.set(1, 0.85, 1.2);
-                hand.position.set(0.24 * side, -0.14, -0.58);
-                fpsHands.add(hand);
-            };
-            makeArm(1);
-            makeArm(-1);
-
-            // 双手捧着的礼物盒（带绑带装饰）
+            // 双手捧着的礼物盒（带绑带/蝴蝶结）
             const gift = new THREE.Group();
             const boxMat = standard(0xcc2233);
-            const ribbonMat = glossy(0xf5f0e0);
-            const box = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.4, 0.4), boxMat);
+            const ribbonMat = standard(0xf5f0e0);
+            const box = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.34, 0.34), boxMat);
             gift.add(box);
-            // 横向绑带（绕 X 轴一圈）
-            const bandX = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.12, 0.42), ribbonMat);
+            const bandX = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.1, 0.36), ribbonMat);
             gift.add(bandX);
-            // 纵向绑带（绕 Z 轴一圈）
-            const bandZ = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.42, 0.42), ribbonMat);
+            const bandZ = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.36, 0.36), ribbonMat);
             gift.add(bandZ);
-            // 顶部蝴蝶结
-            const bowL = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.05, 0.12), ribbonMat);
-            bowL.position.set(0, 0.24, 0); bowL.rotation.z = 0.5; gift.add(bowL);
-            const bowR = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.05, 0.12), ribbonMat);
-            bowR.position.set(0, 0.24, 0); bowR.rotation.z = -0.5; gift.add(bowR);
-            const knot = new THREE.Mesh(new THREE.SphereGeometry(0.05, 10, 10), ribbonMat);
-            knot.position.set(0, 0.24, 0); gift.add(knot);
-            gift.position.set(0, -0.2, -0.62);
+            const bowL = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.05, 0.1), ribbonMat);
+            bowL.position.set(0, 0.2, 0); bowL.rotation.z = 0.5; gift.add(bowL);
+            const bowR = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.05, 0.1), ribbonMat);
+            bowR.position.set(0, 0.2, 0); bowR.rotation.z = -0.5; gift.add(bowR);
+            gift.position.set(0, -0.08, -0.58);
             fpsHands.add(gift);
 
-            // 整体缩小，避免遮挡画面；并稍微后移，防止缩小时贴近镜头
-            fpsHands.scale.setScalar(0.55);
-            fpsHands.position.z = -0.3;
+            // 占比不要太大：缩小并略微后移
+            fpsHands.scale.setScalar(0.4);
+            fpsHands.position.z = -0.20;
 
             fpsHands.visible = false;
         }
@@ -3051,13 +4017,15 @@
         // ---------- Init ----------
         function init() {
             loadSavedPositions();
+            loadDemolishedWalls();
+            backgroundAudio.play().catch(() => {}); // 自动播放可能被浏览器阻止，忽略错误
 
             const container = document.getElementById('canvas-container');
             scene = new THREE.Scene();
             scene.background = new THREE.Color(0x0a0e1a);
-            scene.fog = new THREE.FogExp2(0x0a0e1a, 0.012);
+            scene.fog = new THREE.FogExp2(0x0a0e1a, 0.006);
 
-            camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 200);
+            camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 900);
             camera.position.set(0, 9, 30);
 
             renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
@@ -3073,11 +4041,11 @@
             scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 
             controls = new OrbitControls(camera, renderer.domElement);
-            controls.target.set(0, 9, 0);
+            controls.target.set(0, 7, 0);
             controls.enableDamping = true;
             controls.dampingFactor = 0.08;
             controls.minDistance = 14;
-            controls.maxDistance = 60;
+            controls.maxDistance = 170;
             controls.maxPolarAngle = Math.PI * 0.52;
             controls.minPolarAngle = Math.PI * 0.12;
             controls.update();
@@ -3094,11 +4062,12 @@
 
             scene.add(buildRoom());
             scene.add(buildSecondFloor());
+            scene.add(buildThirdFloor());
             scene.add(buildTree());
             scene.add(buildRadio());
             scene.add(buildRug());
             scene.add(buildReindeer());
-            scene.add(buildSanta());
+            // scene.add(buildSanta());
             scene.add(buildWardrobe());
             scene.add(buildBookshelf());
             scene.add(buildTV());
@@ -3108,6 +4077,7 @@
             scene.add(buildSofa());
             scene.add(buildFrames());
             scene.add(buildSparkles());
+            scene.add(buildOutdoor());
 
             // 移动模式高亮圈
             moveRing = new THREE.Mesh(
@@ -3121,6 +4091,7 @@
             setupEvents();
             setupDevEvents();
             setupLightingUI();
+            setupClimateUI();
 
             applySavedPositions();
             refreshColliders();
@@ -3248,6 +4219,8 @@
             }
 
             updateSparkles(dt, t);
+            updateOutdoorSnow(dt, t);
+            updateRain(dt);
             renderer.render(scene, camera);
         }
 
