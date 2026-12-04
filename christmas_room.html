@@ -9,6 +9,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>圣诞房间 - Christmas Room</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&display=swap" rel="stylesheet">
 
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -345,6 +348,88 @@
             font-size: 14px; letter-spacing: 1px; transition: all 0.2s;
         }
         .fps-actions button:hover { background: #d4af37; color: #1a1200; }
+
+        /* 书柜阅读：确认弹窗 */
+        #book-confirm {
+            position: absolute; inset: 0; z-index: 80; display: flex;
+            align-items: center; justify-content: center;
+            background: rgba(0,0,0,0.55); opacity: 0; pointer-events: none;
+            transition: opacity 0.25s;
+        }
+        #book-confirm.show { opacity: 1; pointer-events: auto; }
+        .book-confirm-box {
+            background: rgba(15, 20, 34, 0.96); border: 1px solid rgba(212,175,55,0.6);
+            border-radius: 14px; padding: 26px 34px; text-align: center;
+            box-shadow: 0 12px 48px rgba(0,0,0,0.7);
+        }
+        .book-confirm-title { color: #fceea7; font-size: 19px; letter-spacing: 2px; margin-bottom: 20px; }
+        .book-confirm-actions { display: flex; gap: 18px; justify-content: center; }
+        .book-confirm-actions button {
+            min-width: 92px; padding: 10px 0; border-radius: 10px; cursor: pointer;
+            font-size: 15px; letter-spacing: 4px;
+            background: rgba(255,255,255,0.08); border: 1px solid rgba(212,175,55,0.5);
+            color: #fceea7; transition: all 0.2s;
+        }
+        .book-confirm-actions button:hover { background: #d4af37; color: #1a1200; }
+
+        /* 书本展开动画 */
+        #book-overlay {
+            position: absolute; inset: 0; z-index: 85; display: flex;
+            align-items: center; justify-content: center;
+            background: rgba(4, 8, 16, 0.85);
+            opacity: 0; pointer-events: none; transition: opacity 0.4s;
+            perspective: 2000px;
+        }
+        #book-overlay.show { opacity: 1; pointer-events: auto; }
+        .book-stage { display: flex; flex-direction: column; align-items: center; }
+        .book {
+            position: relative; width: 720px; max-width: 92vw; height: 460px;
+            perspective: 2200px;
+            transform: scale(0.86); opacity: 0;
+            transition: transform 0.9s cubic-bezier(.2,.8,.3,1), opacity 0.5s ease;
+        }
+        #book-overlay.show .book { transform: scale(1); opacity: 1; }
+        .book-page {
+            position: absolute; top: 0; width: 50%; height: 100%;
+            background: linear-gradient(120deg, #fbf6e9, #f3ead2);
+            box-shadow: inset 0 0 40px rgba(120, 90, 40, 0.18), 0 10px 40px rgba(0,0,0,0.5);
+            padding: 34px 30px; overflow: hidden; z-index: 1;
+        }
+        .book-left { left: 0; border-radius: 8px 0 0 8px; border-right: 1px solid rgba(120,90,40,0.25); z-index: 6; }
+        .book-right { right: 0; border-radius: 0 8px 8px 0; }
+        .book-text {
+            font-family: 'Ma Shan Zheng', 'STKaiti', 'KaiTi', 'Kaiti SC', '楷体', 'cursive', serif;
+            color: #3a2c17; font-size: 19px; line-height: 1.8;
+            white-space: pre-wrap; word-break: break-word; letter-spacing: 1px;
+            opacity: 0; transition: opacity 0.8s ease 0.5s;
+        }
+        #book-overlay.open .book-text { opacity: 1; }
+        .book-left .book-text { font-size: 30px; letter-spacing: 7px; text-align: center; padding-top: 46px; }
+        .book-cover {
+            position: absolute; top: 0; left: 50%; width: 50%; height: 100%;
+            background: linear-gradient(135deg, #6b1f28, #3d1116);
+            border-radius: 0 8px 8px 0; transform-origin: left center;
+            transform: rotateY(0deg); transition: transform 1.1s cubic-bezier(.6,.05,.3,1);
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 10px 50px rgba(0,0,0,0.6); z-index: 5;
+            border: 2px solid rgba(212,175,55,0.55); backface-visibility: hidden;
+        }
+        .book-cover-title {
+            color: #e8c66a; font-family: 'Ma Shan Zheng', 'STKaiti', 'KaiTi', serif;
+            font-size: 34px; letter-spacing: 10px; writing-mode: vertical-rl;
+        }
+        #book-overlay.open .book-cover { transform: rotateY(-180deg); }
+        #book-close {
+            margin-top: 26px; padding: 9px 26px; border-radius: 20px; cursor: pointer;
+            background: rgba(212,175,55,0.9); border: none; color: #1a1200;
+            font-size: 14px; letter-spacing: 2px; opacity: 0; pointer-events: none; transition: opacity 0.4s;
+        }
+        #book-overlay.open #book-close { opacity: 1; pointer-events: auto; }
+        @media (max-width: 640px) {
+            .book { height: 380px; }
+            .book-text { font-size: 15px; }
+            .book-left .book-text { font-size: 23px; }
+        }
     </style>
 
     <script type="importmap">
@@ -369,10 +454,6 @@
         <div class="spinner" style="margin-top:20px;"></div>
     </div>
 
-    <div id="title">
-        <h1>叙利亚公主的90平豪华大别野</h1>
-        <!-- <p>点击房间内的物件，探索节日惊喜</p> -->
-    </div>
 
     <div id="canvas-container"></div>
 
@@ -488,6 +569,33 @@
                 <button class="lp-preset" data-preset="night">夜晚</button>
                 <button class="lp-preset" data-preset="party">派对</button>
             </div>
+        </div>
+    </div>
+
+    <!-- 书柜阅读：确认弹窗 -->
+    <div id="book-confirm">
+        <div class="book-confirm-box">
+            <div class="book-confirm-title">📖 我要阅读《点击事变》</div>
+            <div class="book-confirm-actions">
+                <button id="book-yes">是</button>
+                <button id="book-no">否</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 书本展开动画 -->
+    <div id="book-overlay">
+        <div class="book-stage">
+            <div class="book">
+                <div class="book-page book-left">
+                    <div class="book-text" id="book-text-left">点击事变</div>
+                </div>
+                <div class="book-page book-right">
+                    <div class="book-text" id="book-text-right"></div>
+                </div>
+                <div class="book-cover"><div class="book-cover-title">点击事变</div></div>
+            </div>
+            <button id="book-close">合上书</button>
         </div>
     </div>
 
@@ -928,12 +1036,12 @@
 
         function buildWindow(room) {
             const group = new THREE.Group();
-            group.position.set(-21.82, 7, 2);
+            group.position.set(-21.85, 7, 2);   // 直接构建在 YZ 平面（贴左墙），不做整体旋转
 
             const woodMat = standard(0x5a3d28);
-            const W = 6.2, H = 5.2, depth = 0.25;
+            const W = 6.2, H = 5.2;
 
-            // Glass (with night-sky gradient + moon + stars)
+            // 玻璃：平面旋转 90°，法线朝 +x（房间内）
             const glassTex = makeCanvasTexture(256, 256, (ctx, w, h) => {
                 const g = ctx.createLinearGradient(0, 0, 0, h);
                 g.addColorStop(0, '#0b1a3a'); g.addColorStop(1, '#1c3a5a');
@@ -949,34 +1057,34 @@
             });
             const glass = new THREE.Mesh(
                 new THREE.PlaneGeometry(W, H),
-                new THREE.MeshBasicMaterial({ map: glassTex })
+                new THREE.MeshBasicMaterial({ map: glassTex, side: THREE.DoubleSide })
             );
             glass.rotation.y = Math.PI / 2;
             group.add(glass);
 
-            // Frame border (4 bars)
-            const frameMat = woodMat;
-            const tBar = new THREE.BoxGeometry(W + 0.5, 0.5, depth);
-            const top = new THREE.Mesh(tBar, frameMat); top.position.y = H / 2 + 0.25; group.add(top);
-            const bottom = new THREE.Mesh(tBar, frameMat); bottom.position.y = -H / 2 - 0.25; group.add(bottom);
-            const sBar = new THREE.BoxGeometry(0.5, H + 0.5, depth);
-            const left = new THREE.Mesh(sBar, frameMat); left.position.x = -W / 2 - 0.25; group.add(left);
-            const right = new THREE.Mesh(sBar, frameMat); right.position.x = W / 2 + 0.25; group.add(right);
+            // 上下横框：厚度沿 X（薄）、高度 0.5、长度沿 Z（贴墙横向）
+            const tBar = new THREE.BoxGeometry(0.3, 0.5, W + 0.6);
+            const top = new THREE.Mesh(tBar, woodMat); top.position.set(0.05, H / 2 + 0.25, 0); group.add(top);
+            const bottom = new THREE.Mesh(tBar, woodMat); bottom.position.set(0.05, -H / 2 - 0.25, 0); group.add(bottom);
+            // 左右竖框：厚度沿 X、高度沿 Y、厚度沿 Z
+            const sBar = new THREE.BoxGeometry(0.3, H + 0.6, 0.5);
+            const left = new THREE.Mesh(sBar, woodMat); left.position.set(0.05, 0, -W / 2 - 0.25); group.add(left);
+            const right = new THREE.Mesh(sBar, woodMat); right.position.set(0.05, 0, W / 2 + 0.25); group.add(right);
 
-            // Cross bars
-            const vBar = new THREE.Mesh(new THREE.BoxGeometry(0.12, H, 0.18), frameMat);
-            vBar.rotation.y = Math.PI / 2; vBar.position.z = -0.05; group.add(vBar);
-            const hBar = new THREE.Mesh(new THREE.BoxGeometry(W, 0.12, 0.18), frameMat);
-            hBar.rotation.y = Math.PI / 2; hBar.rotation.x = Math.PI / 2; group.add(hBar);
+            // 十字窗棂（贴墙面）
+            const vBar = new THREE.Mesh(new THREE.BoxGeometry(0.16, H, 0.12), woodMat);
+            vBar.position.set(0.12, 0, 0); group.add(vBar);
+            const hBar = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.12, W), woodMat);
+            hBar.position.set(0.12, 0, 0); group.add(hBar);
 
-            // Sill
-            const sill = new THREE.Mesh(new THREE.BoxGeometry(W + 1.2, 0.25, 1.0), woodMat);
-            sill.position.set(0, -H / 2 - 0.6, 0.3);
+            // 窗台（沿 X 向房间内伸出 1.0）
+            const sill = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.25, W + 1.2), woodMat);
+            sill.position.set(0.4, -H / 2 - 0.6, 0);
             group.add(sill);
 
             // Cool moonlight
             const moonLight = new THREE.PointLight(0x88aaff, 1.2, 20, 2);
-            moonLight.position.set(0, 2, 2.5);
+            moonLight.position.set(1.5, 1, 0);
             group.add(moonLight);
             registerLight('moon', moonLight, 1.2);
 
@@ -1176,7 +1284,7 @@
             // 内墙（可拆除）：用 registerWall 建为可交互墙体
             const addInteriorWall = (id, x, y, z, length, thickness, ry) => {
                 if (demolishedWalls.has(id)) return;
-                registerWall({ defaultId: id, name: '隔墙', x, y, z, length, height: 14, thickness, ry });
+                registerWall({ defaultId: id, name: '隔墙', x, y, z, length, height: 13.75, thickness, ry });
             };
             // 隔墙（房间之间，z -14..2，沿 Z 向）
             addInteriorWall('wall-partition-1', -6, 23, -6, 16, 0.3, Math.PI / 2);  // 卧室|卫生间 (x=-6)
@@ -1463,12 +1571,12 @@
             registerInteractable(group, {
                 id: 'tree', name: '圣诞树 · Christmas Tree',
                 desc: '点击进入粒子圣诞树页面，体验手势与照片特效 🎄',
-                activate: () => {
-                    navOverlay.classList.add('show');
-                    setTimeout(() => {
-                        window.location.href = 'christmas_tree_touch%26gesture.html';
-                    }, 900);
-                }
+                // activate: () => {
+                //     navOverlay.classList.add('show');
+                //     setTimeout(() => {
+                //         window.location.href = 'christmas_tree_touch%26gesture.html';
+                //     }, 900);
+                // }
             });
             return group;
         }
@@ -1845,7 +1953,7 @@
             registerInteractable(group, {
                 id: 'bookshelf', name: '书柜 · Bookshelf',
                 desc: '塞满了故事书的木质书柜。📚',
-                activate: () => {}
+                activate: () => openBookDialog()
             });
             return group;
         }
@@ -2419,18 +2527,69 @@
             pedestal.position.set(-7, 0.6, 22); pedestal.castShadow = true; parent.add(pedestal);
 
             // “Merry Christmas” 灯牌
-            const signTex = makeCanvasTexture(512, 128, (ctx, w, h) => {
-                const g = ctx.createLinearGradient(0, 0, w, 0);
-                g.addColorStop(0, '#7a1f2b'); g.addColorStop(1, '#0f5a26');
+            // 木质院牌「叙利亚公主的豪华大别墅」
+            buildSign(parent);
+        }
+
+        function buildSign(parent) {
+            const group = new THREE.Group();
+            group.position.set(0, 0, 27);
+
+            const wood = standard(0x5a3d28);
+
+            // 两根立柱（移到牌面两端，避免遮挡文字）
+            for (const sx of [-5.6, 5.6]) {
+                const post = new THREE.Mesh(new THREE.BoxGeometry(0.6, 8.4, 0.6), wood);
+                post.position.set(sx, 4.2, 0); post.castShadow = true; group.add(post);
+            }
+
+            // 木纹 + 刻字 画布
+            const canvas = document.createElement('canvas');
+            canvas.width = 1024; canvas.height = 320;
+            const ctx = canvas.getContext('2d');
+            const tex = new THREE.CanvasTexture(canvas);
+            tex.colorSpace = THREE.SRGBColorSpace;
+            const drawSign = () => {
+                const w = canvas.width, h = canvas.height;
+                const g = ctx.createLinearGradient(0, 0, 0, h);
+                g.addColorStop(0, '#7a5533'); g.addColorStop(1, '#4a3018');
                 ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
-                ctx.fillStyle = '#ffe9a8'; ctx.font = 'bold 52px serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-                ctx.fillText('Merry Christmas', w / 2, h / 2);
-            });
-            const sign = new THREE.Mesh(new THREE.PlaneGeometry(9, 2.2), new THREE.MeshBasicMaterial({ map: signTex }));
-            sign.position.set(0, 6, 30);
-            parent.add(sign);
-            const signPostL = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 6, 8), standard(0x5a3d28)); signPostL.position.set(-4, 3, 30); parent.add(signPostL);
-            const signPostR = signPostL.clone(); signPostR.position.set(4, 3, 30); parent.add(signPostR);
+                ctx.strokeStyle = 'rgba(0,0,0,0.12)'; ctx.lineWidth = 2;
+                for (let i = 0; i < 26; i++) {
+                    const y = Math.random() * h;
+                    ctx.beginPath(); ctx.moveTo(0, y);
+                    ctx.bezierCurveTo(w * 0.33, y + Math.random() * 12 - 6, w * 0.66, y + Math.random() * 12 - 6, w, y);
+                    ctx.stroke();
+                }
+                ctx.strokeStyle = '#d4af37'; ctx.lineWidth = 10; ctx.strokeRect(14, 14, w - 28, h - 28);
+                ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                ctx.font = 'bold 70px "Ma Shan Zheng","STKaiti","KaiTi",serif';
+                ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.fillText('叙利亚公主的豪华大别墅', w / 2 + 3, h / 2 + 3);
+                ctx.fillStyle = 'rgba(255,225,170,0.28)'; ctx.fillText('叙利亚公主的豪华大别墅', w / 2 - 3, h / 2 - 3);
+                ctx.fillStyle = '#f6e7bd'; ctx.fillText('叙利亚公主的豪华大别墅', w / 2, h / 2);
+                tex.needsUpdate = true;
+            };
+            drawSign();
+            if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawSign);
+
+            const boardMat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.85 });
+            const W = 12, H = 3.6, D = 0.5;
+            // BoxGeometry 材质顺序 [px,nx,py,ny,pz,nz]：正面(+z)和背面(-z)都贴字
+            const board = new THREE.Mesh(new THREE.BoxGeometry(W, H, D), [wood, wood, wood, wood, boardMat, boardMat]);
+            board.position.set(0, 6.5, 0); board.castShadow = true; group.add(board);
+
+            // 牌子底部描金横条
+            const trim = new THREE.Mesh(new THREE.BoxGeometry(W + 1, 0.25, D + 0.12), glossy(0xd4af37));
+            trim.position.set(0, 4.6, 0); group.add(trim);
+
+            // 尖顶木盖（两块斜板，位于牌面上方，不遮挡文字）
+            const darkWood = standard(0x3a2410);
+            const capL = new THREE.Mesh(new THREE.BoxGeometry(W + 1.4, 0.3, 1.5), darkWood);
+            capL.position.set(0, 9.0, 0.62); capL.rotation.x = 0.5; capL.castShadow = true; group.add(capL);
+            const capR = new THREE.Mesh(new THREE.BoxGeometry(W + 1.4, 0.3, 1.5), darkWood);
+            capR.position.set(0, 9.0, -0.62); capR.rotation.x = -0.5; capR.castShadow = true; group.add(capR);
+
+            parent.add(group);
         }
 
         function buildOutdoorSnow(parent) {
@@ -2666,6 +2825,37 @@
             intVal.textContent = Math.round(climate.intensity * 100) + '%';
             document.querySelectorAll('.climate-w').forEach(x => x.classList.toggle('active', x.dataset.weather === climate.weather));
             applyClimate();
+        }
+
+        // ---------- Bookshelf reading: 《点击事变》 ----------
+        const BOOK_TITLE = '点击事变';
+        const BOOK_BODY = '点击元年，断脚者，薄一凡也。整日郁郁寡欢，不得好死。前桌者，粥美丽也。欲悦一凡，遂拾点击书。然，一凡大怒，愤力夺其点击，怒目狞猙，凶煞粥美。粥美大惊失色，战战兢兢，瞠目结舌。遂完结此情。';
+
+        function openBookDialog() {
+            document.getElementById('book-confirm').classList.add('show');
+        }
+        function closeBookDialog() {
+            document.getElementById('book-confirm').classList.remove('show');
+        }
+        function openBook() {
+            closeBookDialog();
+            const overlay = document.getElementById('book-overlay');
+            document.getElementById('book-text-left').textContent = BOOK_TITLE;
+            document.getElementById('book-text-right').textContent = BOOK_BODY;
+            overlay.classList.remove('open');
+            overlay.classList.add('show');
+            // 先让书本出现，再翻开封面
+            requestAnimationFrame(() => requestAnimationFrame(() => overlay.classList.add('open')));
+        }
+        function closeBook() {
+            const overlay = document.getElementById('book-overlay');
+            overlay.classList.remove('open');
+            setTimeout(() => overlay.classList.remove('show'), 420);
+        }
+        function setupBookEvents() {
+            document.getElementById('book-yes').addEventListener('click', openBook);
+            document.getElementById('book-no').addEventListener('click', closeBookDialog);
+            document.getElementById('book-close').addEventListener('click', closeBook);
         }
 
         function loadOutdoorProps(parent) {
@@ -4026,7 +4216,8 @@
             scene.fog = new THREE.FogExp2(0x0a0e1a, 0.006);
 
             camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 900);
-            camera.position.set(0, 9, 30);
+            // 默认 45° 斜上方纵览机位（可看到整栋三层房屋 + 屋顶 + 院景）
+            camera.position.set(78, 60, 160);
 
             renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
             renderer.setSize(window.innerWidth, window.innerHeight);
@@ -4041,11 +4232,11 @@
             scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 
             controls = new OrbitControls(camera, renderer.domElement);
-            controls.target.set(0, 7, 0);
+            controls.target.set(0, 20, 0);
             controls.enableDamping = true;
             controls.dampingFactor = 0.08;
             controls.minDistance = 14;
-            controls.maxDistance = 170;
+            controls.maxDistance = 180;
             controls.maxPolarAngle = Math.PI * 0.52;
             controls.minPolarAngle = Math.PI * 0.12;
             controls.update();
@@ -4092,6 +4283,7 @@
             setupDevEvents();
             setupLightingUI();
             setupClimateUI();
+            setupBookEvents();
 
             applySavedPositions();
             refreshColliders();
